@@ -7,68 +7,117 @@
 {% set status_class = {'at_large': 'text-bg-danger', 'captured': 'text-bg-success'} %}
 {% set severity_class = {'low': 'text-bg-info', 'medium': 'text-bg-warning', 'high': 'text-bg-danger'} %}
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-	<div>
-		<h1 class="board-title">💰 Supervillains Bounty Board</h1>
-		<p class="text-secondary mb-0">Team Bounty Bytes</p>
+{# HERO: title, live counters and presets button #}
+<header class="hero mb-5">
+	<p class="hero-kicker">Team Bounty Bytes presents</p>
+	<h1 class="hero-title">Supervillains<br /><span>Bounty Board</span></h1>
+	<div class="stats">
+		<div class="stat">
+			<span class="stat-value" id="stat_villains">{{ villains | length }}</span>
+			<span class="stat-label">Supervillains</span>
+		</div>
+		<div class="stat">
+			<span class="stat-value" id="stat_large">{{ villains | selectattr('capture_status', 'equalto', 'at_large') | list | length }}</span>
+			<span class="stat-label">Still at large</span>
+		</div>
+		<div class="stat">
+			<span class="stat-value" id="stat_total">{{ '{:,}'.format(villains | sum(attribute = 'total_bounty')) }}</span>
+			<span class="stat-label">Total bounties 💰</span>
+		</div>
+		<div class="stat">
+			<span class="stat-value">{{ hunters | length }}</span>
+			<span class="stat-label">Bounty hunters</span>
+		</div>
 	</div>
-	<button class="btn btn-outline-warning" onclick="loadPresets()">🎲 Load predefined characters</button>
+	<button class="btn btn-outline-warning mt-4" onclick="loadPresets()">🎲 Load predefined characters</button>
+</header>
+
+{# SUPERVILLAINS: initial state rendered by Jinja2, then app.js redraws the cards with fetch() #}
+<h2 class="section-title">🦹 Most wanted</h2>
+
+{# Quick-insert form for a new supervillain #}
+<div class="new-villain mb-4">
+	<div class="row g-2 align-items-end">
+		<div class="col-md-3"><input type="text" id="alias_X" class="form-control" placeholder="Alias" aria-label="alias" /></div>
+		<div class="col-md-2"><input type="number" id="bounty_X" class="form-control" placeholder="Bounty" min="0" aria-label="base bounty" /></div>
+		<div class="col-md-2">
+			<select id="status_X" class="form-select" aria-label="status">
+				<option value="at_large">at large</option>
+				<option value="captured">captured</option>
+			</select>
+		</div>
+		<div class="col-md-2"><input type="text" id="avatar_X" class="form-control" placeholder="Avatar file" aria-label="avatar file" /></div>
+		<div class="col-md-2"><input type="text" id="video_X" class="form-control" placeholder="Video file" aria-label="video file" /></div>
+		<div class="col-md-1">
+			<div class="btn-group w-100" role="group">
+				<button class="btn btn-outline-secondary" onclick="eraseVillainForm()" title="Clear">🧹</button>
+				<button class="btn btn-warning" onclick="addVillain()" title="Add">➕</button>
+			</div>
+		</div>
+	</div>
 </div>
 
-{# SUPERVILLAINS: initial state rendered by Jinja2, then app.js redraws it with fetch() #}
-<h2 class="h4">Supervillains</h2>
-<div class="table-responsive mb-5">
-	<table class="table table-hover align-middle">
-		<thead>
-			<tr>
-				<th>Avatar</th>
-				<th>Alias</th>
-				<th>Base bounty</th>
-				<th>Total bounty</th>
-				<th>Status</th>
-				<th>Actions</th>
-			</tr>
-			<tr>
-				<td><input type="text" id="avatar_X" class="form-control" placeholder="(avatar file)" aria-label="avatar file" /></td>
-				<td><input type="text" id="alias_X" class="form-control" placeholder="(alias)" aria-label="alias" /></td>
-				<td><input type="number" id="bounty_X" class="form-control" placeholder="(bounty)" min="0" aria-label="base bounty" /></td>
-				<td class="text-secondary">auto</td>
-				<td>
-					<select id="status_X" class="form-select" aria-label="status">
-						<option value="at_large">at large</option>
-						<option value="captured">captured</option>
-					</select>
-				</td>
-				<td>
-					<div class="btn-group" role="group">
-						<button class="btn btn-outline-secondary" onclick="eraseVillainForm()">🧹</button>
-						<button class="btn btn-outline-success" onclick="addVillain()">➕</button>
-					</div>
-				</td>
-			</tr>
-		</thead>
-		<tbody id="villainsLst">
-			{% for v in villains %}
-			<tr id="villain_{{ v.id }}">
-				<td id="avatar_{{ v.id }}" class="avatar-cell">{% if v.avatar %}<img class="avatar" src="./static/img/avatars/{{ v.avatar | urlencode }}" alt="{{ v.avatar }}" onerror="this.replaceWith('🦹')" />{% else %}🦹{% endif %}</td>
-				<td id="alias_{{ v.id }}">{{ v.alias }}</td>
-				<td id="bounty_{{ v.id }}">{{ v.bounty }}</td>
-				<td id="total_{{ v.id }}" class="total">{{ v.total_bounty }}</td>
-				<td id="status_{{ v.id }}"><span class="badge {{ status_class[v.capture_status] }}">{{ v.capture_status | replace('_', ' ') }}</span></td>
-				<td id="actions_{{ v.id }}">
-					<div class="btn-group" role="group">
-						<button class="btn btn-outline-warning" onclick="editVillain({{ v.id }})">✏️</button>
-						<button class="btn btn-outline-danger" onclick="removeVillain({{ v.id }})">🗑️</button>
-					</div>
-				</td>
-			</tr>
-			{% endfor %}
-		</tbody>
-	</table>
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 mb-5" id="villainsLst">
+	{% for v in villains %}
+	<div class="col" id="villain_{{ v.id }}">
+		<article class="char-card {{ v.capture_status }}">
+			<div class="char-media">
+				{% if v.video %}
+				<video class="clip" src="./static/video/{{ v.video | urlencode }}" {% if v.avatar %}poster="./static/img/avatars/{{ v.avatar | urlencode }}"{% endif %} controls preload="metadata" playsinline></video>
+				{% elif v.avatar %}
+				<img class="clip" src="./static/img/avatars/{{ v.avatar | urlencode }}" alt="{{ v.alias }}" onerror="this.replaceWith('🦹')" />
+				{% else %}
+				<div class="clip-empty">🦹</div>
+				{% endif %}
+				<span class="stamp">{% if v.capture_status == 'captured' %}Captured{% else %}Wanted{% endif %}</span>
+			</div>
+			<div class="char-body" id="body_{{ v.id }}">
+				<h3 class="char-alias">{{ v.alias }}</h3>
+				<div class="bounty-box">
+					<span class="bounty-label">Total bounty</span>
+					<span class="bounty-total">{{ '{:,}'.format(v.total_bounty) }} 💰</span>
+					<span class="bounty-base">base {{ '{:,}'.format(v.bounty) }}</span>
+				</div>
+				<span class="badge {{ status_class[v.capture_status] }}">{{ v.capture_status | replace('_', ' ') }}</span>
+				<ul class="char-misdeeds">
+					{% for m in misdeeds if m.villain_id == v.id %}
+					<li>{{ m.description }}</li>
+					{% endfor %}
+				</ul>
+				<div class="btn-group mt-auto" role="group">
+					<button class="btn btn-outline-warning" onclick="editVillain({{ v.id }})">✏️ Edit</button>
+					<button class="btn btn-outline-danger" onclick="removeVillain({{ v.id }})">🗑️ Delete</button>
+				</div>
+			</div>
+		</article>
+	</div>
+	{% endfor %}
+</div>
+
+{# BOUNTY HUNTERS: only shown for now (API and CRUD come with Phase 5) #}
+<h2 class="section-title">💰 Bounty hunters</h2>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4 mb-5">
+	{% for h in hunters %}
+	<div class="col">
+		<article class="char-card hunter">
+			<div class="char-media">
+				{% if h.video %}
+				<video class="clip" src="./static/video/{{ h.video | urlencode }}" {% if h.avatar %}poster="./static/img/avatars/{{ h.avatar | urlencode }}"{% endif %} controls preload="metadata" playsinline></video>
+				{% else %}
+				<div class="clip-empty">🤠</div>
+				{% endif %}
+				<span class="stamp">Hunter</span>
+			</div>
+			<div class="char-body">
+				<h3 class="char-alias">{{ h.alias }}</h3>
+			</div>
+		</article>
+	</div>
+	{% endfor %}
 </div>
 
 {# MISDEEDS #}
-<h2 class="h4">Misdeeds</h2>
+<h2 class="section-title">📜 Misdeeds</h2>
 <div class="table-responsive">
 	<table class="table table-hover align-middle">
 		<thead>

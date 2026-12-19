@@ -33,6 +33,7 @@ async def supervillains_page(req:Request):
 		'supervillains.html', {
 			'villains': villains,
 			'misdeeds': storage.get_misdeeds(),
+			'hunters': storage.get_hunters(),
 			'names': names
 		}
 	)

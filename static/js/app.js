@@ -3,6 +3,7 @@ const API_VILLAINS = './api/supervillains';
 const API_MISDEEDS = './api/misdeeds';
 const API_PRESETS = './api/presets/load';
 const AVATAR_DIR = './static/img/avatars/';
+const VIDEO_DIR = './static/video/';
 const AVATAR_NONE = '🦹';
 const STATUSES = ['at_large', 'captured'];
 const SEVERITIES = ['low', 'medium', 'high'];
@@ -92,33 +93,76 @@ const villainAlias = (id) => {
 	return v ? v.alias : '?';
 };
 
-// Image of the avatar, or an emoji when there is no avatar (or the file does not exist)
-const avatarHtml = (avatar) => {
-	if (!avatar) return AVATAR_NONE;
-	return `<img class="avatar" src="${AVATAR_DIR}${encodeURIComponent(avatar)}" alt="${escapeHtml(avatar)}" onerror="this.replaceWith('${AVATAR_NONE}')" />`;
+// Media of a card: the video clip (with the avatar as cover), else the avatar image, else an emoji
+const mediaHtml = (v) => {
+	if (v.video) {
+		const poster = v.avatar ? `poster="${AVATAR_DIR}${encodeURIComponent(v.avatar)}"` : '';
+		return `<video class="clip" src="${VIDEO_DIR}${encodeURIComponent(v.video)}" ${poster} controls preload="metadata" playsinline></video>`;
+	}
+	if (v.avatar) {
+		return `<img class="clip" src="${AVATAR_DIR}${encodeURIComponent(v.avatar)}" alt="${escapeHtml(v.alias)}" onerror="this.replaceWith('${AVATAR_NONE}')" />`;
+	}
+	return `<div class="clip-empty">${AVATAR_NONE}</div>`;
 };
+
+// Number with thousands separator (7400 -> 7,400)
+const formatNumber = (n) => n.toLocaleString('en-US');
 
 // Colored badge
 const badgeHtml = (classes, value) => `<span class="badge ${classes[value]}">${escapeHtml(value.replace('_', ' '))}</span>`;
 
 // ---------- UI: DRAW THE TABLES (same markup as templates/supervillains.html) ----------
 
-// UI: one row of the supervillains table
-const villainRow = (v) => `
-	<tr id="villain_${v.id}">
-		<td id="avatar_${v.id}" class="avatar-cell">${avatarHtml(v.avatar)}</td>
-		<td id="alias_${v.id}">${escapeHtml(v.alias)}</td>
-		<td id="bounty_${v.id}">${v.bounty}</td>
-		<td id="total_${v.id}" class="total">${v.total_bounty}</td>
-		<td id="status_${v.id}">${badgeHtml(STATUS_CLASS, v.capture_status)}</td>
-		<td id="actions_${v.id}">
-			<div class="btn-group" role="group">
-				<button class="btn btn-outline-warning" onclick="editVillain(${v.id})">✏️</button>
-				<button class="btn btn-outline-danger" onclick="removeVillain(${v.id})">🗑️</button>
-			</div>
-		</td>
-	</tr>
+// UI: list of the misdeed descriptions of a villain, shown in its card
+const villainMisdeedsHtml = (id) => {
+	let items = '';
+	for (const m of misdeedsLst) {
+		if (m.villain_id === id) items += `<li>${escapeHtml(m.description)}</li>`;
+	}
+	return items;
+};
+
+// UI: content of a card body (alias, bounty, status, misdeeds, buttons)
+const villainBodyHtml = (v) => `
+	<h3 class="char-alias">${escapeHtml(v.alias)}</h3>
+	<div class="bounty-box">
+		<span class="bounty-label">Total bounty</span>
+		<span class="bounty-total">${formatNumber(v.total_bounty)} 💰</span>
+		<span class="bounty-base">base ${formatNumber(v.bounty)}</span>
+	</div>
+	${badgeHtml(STATUS_CLASS, v.capture_status)}
+	<ul class="char-misdeeds">${villainMisdeedsHtml(v.id)}</ul>
+	<div class="btn-group mt-auto" role="group">
+		<button class="btn btn-outline-warning" onclick="editVillain(${v.id})">✏️ Edit</button>
+		<button class="btn btn-outline-danger" onclick="removeVillain(${v.id})">🗑️ Delete</button>
+	</div>
 `;
+
+// UI: one card of a supervillain (same markup as templates/supervillains.html)
+const villainCard = (v) => `
+	<div class="col" id="villain_${v.id}">
+		<article class="char-card ${v.capture_status}">
+			<div class="char-media">
+				${mediaHtml(v)}
+				<span class="stamp">${v.capture_status === 'captured' ? 'Captured' : 'Wanted'}</span>
+			</div>
+			<div class="char-body" id="body_${v.id}">${villainBodyHtml(v)}</div>
+		</article>
+	</div>
+`;
+
+// UI: update the counters of the hero section
+const showStats = () => {
+	let atLarge = 0;
+	let total = 0;
+	for (const v of villainsLst) {
+		if (v.capture_status === 'at_large') atLarge++;
+		total += v.total_bounty;
+	}
+	$('#stat_villains').textContent = villainsLst.length;
+	$('#stat_large').textContent = atLarge;
+	$('#stat_total').textContent = formatNumber(total);
+};
 
 // UI: one row of the misdeeds table
 const misdeedRow = (m) => `
@@ -136,11 +180,11 @@ const misdeedRow = (m) => `
 	</tr>
 `;
 
-// UI: redraw both tables and the villain select of the quick-insert row
+// UI: redraw the cards, the misdeeds table, the villain select and the counters of the quick-insert row
 const showTables = () => {
-	let villainRows = '';
-	for (const v of villainsLst) villainRows += villainRow(v);
-	$('#villainsLst').innerHTML = villainRows;
+	let villainCards = '';
+	for (const v of villainsLst) villainCards += villainCard(v);
+	$('#villainsLst').innerHTML = villainCards;
 
 	let misdeedRows = '';
 	for (const m of misdeedsLst) misdeedRows += misdeedRow(m);
@@ -148,6 +192,7 @@ const showTables = () => {
 
 	const selectedId = Number.parseInt($('#m_villain_X').value, 10);
 	$('#m_villain_X').innerHTML = villainOptionsHtml(selectedId);
+	showStats();
 };
 
 // READ: load supervillains (with total bounty) and misdeeds from the API, then redraw
@@ -164,7 +209,7 @@ const refresh = async () => {
 
 // UI: reset the quick-insert rows
 const eraseVillainForm = () => {
-	for (const field of ['avatar', 'alias', 'bounty']) $(`#${field}_X`).value = '';
+	for (const field of ['avatar', 'video', 'alias', 'bounty']) $(`#${field}_X`).value = '';
 	$('#status_X').value = 'at_large';
 };
 const eraseMisdeedForm = () => {
@@ -180,7 +225,8 @@ const addVillain = async () => {
 		alias: $('#alias_X').value.trim(),
 		bounty: Number.parseInt($('#bounty_X').value, 10),
 		capture_status: $('#status_X').value,
-		avatar: $('#avatar_X').value.trim()
+		avatar: $('#avatar_X').value.trim(),
+		video: $('#video_X').value.trim()
 	};
 	try {
 		await requestJson(API_VILLAINS, jsonOptions('POST', villain));
@@ -192,17 +238,18 @@ const addVillain = async () => {
 	}
 };
 
-// UI: switch a supervillain row into inline edit mode
+// UI: switch a supervillain card into inline edit mode
 const editVillain = (id) => {
 	const v = findById(villainsLst, id);
-	$(`#avatar_${id}`).innerHTML = `<input id="edit_avatar_${id}" type="text" class="form-control" placeholder="(avatar file)" value="${escapeHtml(v.avatar ?? '')}" />`;
-	$(`#alias_${id}`).innerHTML = `<input id="edit_alias_${id}" type="text" class="form-control" value="${escapeHtml(v.alias)}" />`;
-	$(`#bounty_${id}`).innerHTML = `<input id="edit_bounty_${id}" type="number" min="0" class="form-control" value="${v.bounty}" />`;
-	$(`#status_${id}`).innerHTML = `<select id="edit_status_${id}" class="form-select">${optionsHtml(STATUSES, v.capture_status)}</select>`;
-	$(`#actions_${id}`).innerHTML = `
-		<div class="btn-group" role="group">
-			<button class="btn btn-outline-success" onclick="modifyVillain(${id})">✅</button>
-			<button class="btn btn-outline-secondary" onclick="refresh()">✖️</button>
+	$(`#body_${id}`).innerHTML = `
+		<input id="edit_alias_${id}" type="text" class="form-control form-control-lg" placeholder="Alias" value="${escapeHtml(v.alias)}" />
+		<input id="edit_bounty_${id}" type="number" min="0" class="form-control" placeholder="Bounty" value="${v.bounty}" />
+		<select id="edit_status_${id}" class="form-select">${optionsHtml(STATUSES, v.capture_status)}</select>
+		<input id="edit_avatar_${id}" type="text" class="form-control" placeholder="Avatar file" value="${escapeHtml(v.avatar ?? '')}" />
+		<input id="edit_video_${id}" type="text" class="form-control" placeholder="Video file" value="${escapeHtml(v.video ?? '')}" />
+		<div class="btn-group mt-auto" role="group">
+			<button class="btn btn-outline-success" onclick="modifyVillain(${id})">✅ Save</button>
+			<button class="btn btn-outline-secondary" onclick="refresh()">✖️ Cancel</button>
 		</div>
 	`;
 };
@@ -213,7 +260,8 @@ const modifyVillain = async (id) => {
 		alias: $(`#edit_alias_${id}`).value.trim(),
 		bounty: Number.parseInt($(`#edit_bounty_${id}`).value, 10),
 		capture_status: $(`#edit_status_${id}`).value,
-		avatar: $(`#edit_avatar_${id}`).value.trim()
+		avatar: $(`#edit_avatar_${id}`).value.trim(),
+		video: $(`#edit_video_${id}`).value.trim()
 	};
 	try {
 		await requestJson(`${API_VILLAINS}/${id}`, jsonOptions('PATCH', changes));
@@ -311,6 +359,13 @@ const loadPresets = async () => {
 		alert('Unable to load the predefined characters.\n' + err.message);
 	}
 };
+
+// UI: when a clip starts, pause all the other clips
+document.addEventListener('play', (event) => {
+	for (const video of document.querySelectorAll('video')) {
+		if (video !== event.target) video.pause();
+	}
+}, true);
 
 // The page already contains the initial state (Jinja2): load the lists so that editing works
 refresh();

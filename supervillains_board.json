@@ -11,7 +11,7 @@
 			"bounty": 6000,
 			"capture_status": "at_large",
 			"avatar": "lady_stellar.jpg",
-			"video": "lady_stellar.mov"
+			"video": "lady_stellar.mp4"
 		},
 		{
 			"id": 2,
@@ -19,7 +19,7 @@
 			"bounty": 4500,
 			"capture_status": "at_large",
 			"avatar": "drama_duchess.jpg",
-			"video": "drama_duchess.mov"
+			"video": "drama_duchess.mp4"
 		},
 		{
 			"id": 3,
@@ -27,7 +27,7 @@
 			"bounty": 3000,
 			"capture_status": "captured",
 			"avatar": "panettone_bandit.jpg",
-			"video": "panettone_bandit.mov"
+			"video": "panettone_bandit.mp4"
 		},
 		{
 			"id": 4,
@@ -35,7 +35,7 @@
 			"bounty": 2500,
 			"capture_status": "at_large",
 			"avatar": "caffeine_diva.jpg",
-			"video": "caffeine_diva.MP4"
+			"video": "caffeine_diva.mp4"
 		},
 		{
 			"id": 5,
@@ -43,7 +43,7 @@
 			"bounty": 3500,
 			"capture_status": "at_large",
 			"avatar": "dunk_master.jpg",
-			"video": "dunk_master.mov"
+			"video": "dunk_master.mp4"
 		},
 		{
 			"id": 6,
@@ -51,7 +51,7 @@
 			"bounty": 5000,
 			"capture_status": "captured",
 			"avatar": "midnight_host.jpg",
-			"video": "midnight_host.mov"
+			"video": "midnight_host.mp4"
 		},
 		{
 			"id": 7,
@@ -59,7 +59,7 @@
 			"bounty": 7000,
 			"capture_status": "at_large",
 			"avatar": "art_hypnotist.jpg",
-			"video": "art_hypnotist.mov"
+			"video": "art_hypnotist.mp4"
 		},
 		{
 			"id": 8,
@@ -67,7 +67,7 @@
 			"bounty": 5500,
 			"capture_status": "at_large",
 			"avatar": "queen_of_shade.jpg",
-			"video": "queen_of_shade.mov"
+			"video": "queen_of_shade.mp4"
 		},
 		{
 			"id": 9,
@@ -75,7 +75,7 @@
 			"bounty": 6500,
 			"capture_status": "at_large",
 			"avatar": "the_screamer.jpg",
-			"video": "the_screamer.mov"
+			"video": "the_screamer.mp4"
 		},
 		{
 			"id": 10,
@@ -83,7 +83,7 @@
 			"bounty": 8000,
 			"capture_status": "at_large",
 			"avatar": "teleshopping_queen.jpg",
-			"video": "teleshopping_queen.mov"
+			"video": "teleshopping_queen.mp4"
 		}
 	],
 	"misdeeds": [
@@ -184,25 +184,25 @@
 			"id": 1,
 			"alias": "The Live Sheriff",
 			"avatar": "live_sheriff.jpg",
-			"video": "live_sheriff.mov"
+			"video": "live_sheriff.mp4"
 		},
 		{
 			"id": 2,
 			"alias": "The Goat Caller",
 			"avatar": "goat_caller.jpg",
-			"video": "goat_caller.mov"
+			"video": "goat_caller.mp4"
 		},
 		{
 			"id": 3,
 			"alias": "The Throne Guardian",
 			"avatar": "throne_guardian.jpg",
-			"video": "throne_guardian.mov"
+			"video": "throne_guardian.mp4"
 		},
 		{
 			"id": 4,
 			"alias": "The White Tuft",
 			"avatar": "white_tuft.jpg",
-			"video": "white_tuft.mov"
+			"video": "white_tuft.mp4"
 		}
 	]
 }

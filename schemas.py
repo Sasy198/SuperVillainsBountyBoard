@@ -8,6 +8,9 @@ Severity = Literal['low', 'medium', 'high']
 # Avatar = plain file name of an image stored in static/img/avatars/
 AVATAR_EXTENSIONS = ('.png', '.jpg', '.jpeg', '.webp', '.gif')
 
+# Video = plain file name of a clip stored in static/video/
+VIDEO_EXTENSIONS = ('.mp4', '.webm')
+
 # Remove outer spaces and refuse empty text
 def not_blank(v):
 	v = v.strip()
@@ -26,6 +29,17 @@ def valid_avatar(v):
 		raise ValueError('avatar must be a file name ending with ' + ', '.join(AVATAR_EXTENSIONS))
 	return v
 
+# Accept only a plain file name with a video extension (empty -> None)
+def valid_video(v):
+	if v is None:
+		return None
+	v = v.strip()
+	if v == '':
+		return None
+	if '/' in v or '\\' in v or not v.lower().endswith(VIDEO_EXTENSIONS):
+		raise ValueError('video must be a file name ending with ' + ', '.join(VIDEO_EXTENSIONS))
+	return v
+
 # Body of POST /api/supervillains
 class VillainCreate(BaseModel):
 	alias:str				=	Field(description = 'villain alias', min_length = 1, max_length = 50)
@@ -33,6 +47,7 @@ class VillainCreate(BaseModel):
 
 	capture_status:CaptureStatus	=	Field(description = 'capture status', default = 'at_large')
 	avatar:Optional[str]		=	Field(description = 'image file name (optional)', default = None, max_length = 100)
+	video:Optional[str]		=	Field(description = 'video file name (optional)', default = None, max_length = 100)
 
 	@field_validator('alias')
 	@classmethod
@@ -44,12 +59,18 @@ class VillainCreate(BaseModel):
 	def check_avatar(cls, v):
 		return valid_avatar(v)
 
+	@field_validator('video')
+	@classmethod
+	def check_video(cls, v):
+		return valid_video(v)
+
 # Body of PATCH /api/supervillains/{villain_id}: every field is optional
 class VillainUpdate(BaseModel):
 	alias:Optional[str]			=	Field(description = 'villain alias', default = None, min_length = 1, max_length = 50)
 	bounty:Optional[int]			=	Field(description = 'base bounty', default = None, ge = 0)
 	capture_status:Optional[CaptureStatus]	=	Field(description = 'capture status', default = None)
 	avatar:Optional[str]			=	Field(description = 'image file name (optional)', default = None, max_length = 100)
+	video:Optional[str]			=	Field(description = 'video file name (optional)', default = None, max_length = 100)
 
 	# A field that is sent must not be null (omit it to leave it unchanged)
 	@field_validator('bounty', 'capture_status')
@@ -71,6 +92,11 @@ class VillainUpdate(BaseModel):
 	def check_avatar(cls, v):
 		return valid_avatar(v)
 
+	@field_validator('video')
+	@classmethod
+	def check_video(cls, v):
+		return valid_video(v)
+
 # Response of the villain routes (total_bounty is calculated, never stored)
 class VillainOut(BaseModel):
 	id:int
@@ -78,6 +104,7 @@ class VillainOut(BaseModel):
 	bounty:int
 	capture_status:CaptureStatus
 	avatar:Optional[str] = None
+	video:Optional[str] = None
 	total_bounty:int
 
 # Body of POST /api/misdeeds and PUT /api/misdeeds/{misdeed_id}

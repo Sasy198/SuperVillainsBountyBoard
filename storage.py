@@ -131,6 +131,12 @@ def delete_misdeed(misdeed_id):
 	data['misdeeds'].remove(misdeed)
 	save_data(data)
 
+# ---------- BOUNTY HUNTERS ----------
+
+# READ: all bounty hunters (only shown in the page for now: API and CRUD come with Phase 5)
+def get_hunters():
+	return load_data()['bounty_hunters']
+
 # ---------- PRESETS ----------
 
 # Replace ALL current data with the predefined characters
