@@ -1,0 +1,7 @@
+# Always LF line endings, also on Windows
+* text=auto eol=lf
+*.mov binary
+*.MP4 binary
+*.mp4 binary
+*.jpg binary
+*.png binary

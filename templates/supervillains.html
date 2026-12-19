@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Supervillains Bounty Board{% endblock %}
+
+{% block content %}
+{# CSS classes of the badges #}
+{% set status_class = {'at_large': 'text-bg-danger', 'captured': 'text-bg-success'} %}
+{% set severity_class = {'low': 'text-bg-info', 'medium': 'text-bg-warning', 'high': 'text-bg-danger'} %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+	<div>
+		<h1 class="board-title">💰 Supervillains Bounty Board</h1>
+		<p class="text-secondary mb-0">Team Bounty Bytes</p>
+	</div>
+	<button class="btn btn-outline-warning" onclick="loadPresets()">🎲 Load predefined characters</button>
+</div>
+
+{# SUPERVILLAINS: initial state rendered by Jinja2, then app.js redraws it with fetch() #}
+<h2 class="h4">Supervillains</h2>
+<div class="table-responsive mb-5">
+	<table class="table table-hover align-middle">
+		<thead>
+			<tr>
+				<th>Avatar</th>
+				<th>Alias</th>
+				<th>Base bounty</th>
+				<th>Total bounty</th>
+				<th>Status</th>
+				<th>Actions</th>
+			</tr>
+			<tr>
+				<td><input type="text" id="avatar_X" class="form-control" placeholder="(avatar file)" aria-label="avatar file" /></td>
+				<td><input type="text" id="alias_X" class="form-control" placeholder="(alias)" aria-label="alias" /></td>
+				<td><input type="number" id="bounty_X" class="form-control" placeholder="(bounty)" min="0" aria-label="base bounty" /></td>
+				<td class="text-secondary">auto</td>
+				<td>
+					<select id="status_X" class="form-select" aria-label="status">
+						<option value="at_large">at large</option>
+						<option value="captured">captured</option>
+					</select>
+				</td>
+				<td>
+					<div class="btn-group" role="group">
+						<button class="btn btn-outline-secondary" onclick="eraseVillainForm()">🧹</button>
+						<button class="btn btn-outline-success" onclick="addVillain()">➕</button>
+					</div>
+				</td>
+			</tr>
+		</thead>
+		<tbody id="villainsLst">
+			{% for v in villains %}
+			<tr id="villain_{{ v.id }}">
+				<td id="avatar_{{ v.id }}" class="avatar-cell">{% if v.avatar %}<img class="avatar" src="./static/img/avatars/{{ v.avatar | urlencode }}" alt="{{ v.avatar }}" onerror="this.replaceWith('🦹')" />{% else %}🦹{% endif %}</td>
+				<td id="alias_{{ v.id }}">{{ v.alias }}</td>
+				<td id="bounty_{{ v.id }}">{{ v.bounty }}</td>
+				<td id="total_{{ v.id }}" class="total">{{ v.total_bounty }}</td>
+				<td id="status_{{ v.id }}"><span class="badge {{ status_class[v.capture_status] }}">{{ v.capture_status | replace('_', ' ') }}</span></td>
+				<td id="actions_{{ v.id }}">
+					<div class="btn-group" role="group">
+						<button class="btn btn-outline-warning" onclick="editVillain({{ v.id }})">✏️</button>
+						<button class="btn btn-outline-danger" onclick="removeVillain({{ v.id }})">🗑️</button>
+					</div>
+				</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+</div>
+
+{# MISDEEDS #}
+<h2 class="h4">Misdeeds</h2>
+<div class="table-responsive">
+	<table class="table table-hover align-middle">
+		<thead>
+			<tr>
+				<th>Supervillain</th>
+				<th>Description</th>
+				<th>Severity</th>
+				<th>Bounty bonus</th>
+				<th>Actions</th>
+			</tr>
+			<tr>
+				<td>
+					<select id="m_villain_X" class="form-select" aria-label="supervillain">
+						{% for v in villains %}
+						<option value="{{ v.id }}">{{ v.alias }}</option>
+						{% else %}
+						<option value="" disabled selected>(no supervillains)</option>
+						{% endfor %}
+					</select>
+				</td>
+				<td><input type="text" id="m_description_X" class="form-control" placeholder="(description)" aria-label="description" /></td>
+				<td>
+					<select id="m_severity_X" class="form-select" aria-label="severity">
+						<option value="low">low</option>
+						<option value="medium">medium</option>
+						<option value="high">high</option>
+					</select>
+				</td>
+				<td><input type="number" id="m_bonus_X" class="form-control" placeholder="(bonus)" min="0" aria-label="bounty bonus" /></td>
+				<td>
+					<div class="btn-group" role="group">
+						<button class="btn btn-outline-secondary" onclick="eraseMisdeedForm()">🧹</button>
+						<button class="btn btn-outline-success" onclick="addMisdeed()">➕</button>
+					</div>
+				</td>
+			</tr>
+		</thead>
+		<tbody id="misdeedsLst">
+			{% for m in misdeeds %}
+			<tr id="misdeed_{{ m.id }}">
+				<td id="m_villain_{{ m.id }}">{{ names[m.villain_id] }}</td>
+				<td id="m_description_{{ m.id }}">{{ m.description }}</td>
+				<td id="m_severity_{{ m.id }}"><span class="badge {{ severity_class[m.severity] }}">{{ m.severity }}</span></td>
+				<td id="m_bonus_{{ m.id }}">{{ m.bounty_bonus }}</td>
+				<td id="m_actions_{{ m.id }}">
+					<div class="btn-group" role="group">
+						<button class="btn btn-outline-warning" onclick="editMisdeed({{ m.id }})">✏️</button>
+						<button class="btn btn-outline-danger" onclick="removeMisdeed({{ m.id }})">🗑️</button>
+					</div>
+				</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+</div>
+{% endblock %}

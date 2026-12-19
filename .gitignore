@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+*.pyc
+*.tmp
+check_phase2.py
+# Character clips and avatars stay on the local PC for now (size and rights)
+static/video/*
+!static/video/.gitkeep
+static/img/avatars/*
+!static/img/avatars/.gitkeep
+# Internal notes of the team (Italian)
+docs_interni/
