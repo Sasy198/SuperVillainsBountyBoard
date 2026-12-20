@@ -67,3 +67,13 @@ class HunterOut(BaseModel):
 	description:Optional[str] = None
 	avatar:Optional[str] = None
 	video:Optional[str] = None
+
+# Body of POST /auth/register
+class UserCreate(BaseModel):
+	username:str	=	Field(min_length = 3, max_length = 30)
+	password:str	=	Field(min_length = 4, max_length = 100)
+
+# Response of POST /auth/register (the password fingerprint is never sent back)
+class UserOut(BaseModel):
+	id:int
+	username:str

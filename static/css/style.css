@@ -248,3 +248,33 @@ th {
 	border-color: var(--accent-color);
 	box-shadow: 0 0 0 3px var(--accent-focus);
 }
+
+/* LOGIN: app.js adds the class logged-in to <body> when there is a token */
+body:not(.logged-in) .auth-only,
+body.logged-in .guest-only {
+	display: none !important;
+}
+
+.auth-bar {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: 8px;
+	margin-top: 28px;
+}
+
+.auth-bar .form-control {
+	width: 180px;
+}
+
+.auth-hint {
+	color: #ffffff80;
+	font-size: 0.85rem;
+	margin: 10px 0 0;
+}
+
+.auth-user {
+	font-size: 1.1rem;
+	margin-right: 8px;
+}

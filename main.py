@@ -1,7 +1,7 @@
 from uvicorn import run
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from routers import api, views
+from routers import api, auth, views
 
 app = FastAPI(
 	title = 'Supervillains Bounty Board',
@@ -14,6 +14,7 @@ app.mount(
 	name = 'static'
 )
 
+app.include_router(auth.router)
 app.include_router(api.router)
 app.include_router(views.router)
 

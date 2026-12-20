@@ -3,3 +3,7 @@ uvicorn
 fastapi
 pydantic
 jinja2
+PyJWT
+pwdlib[argon2]
+python-multipart
+python-dotenv

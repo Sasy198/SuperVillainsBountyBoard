@@ -6,6 +6,8 @@ from fastapi import HTTPException
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(BASE_DIR, 'supervillains_board.json')
 PRESETS_FILE = os.path.join(BASE_DIR, 'supervillains_presets.json')
+# Users are in their own file, so loading the presets does not delete the accounts
+USERS_FILE = os.path.join(BASE_DIR, 'users.json')
 
 # Read the whole JSON file and return it as a dict
 def load_data():
@@ -13,13 +15,13 @@ def load_data():
 		return json.load(f)
 
 # Write the dict safely: temp file first, then replace the original in one step
-def save_data(data):
-	tmp_file = DATA_FILE + '.tmp'
+def save_data(data, file = DATA_FILE):
+	tmp_file = file + '.tmp'
 	# newline = '\n' keeps LF line endings also on Windows
 	with open(tmp_file, 'w', encoding = 'utf-8', newline = '\n') as f:
 		json.dump(data, f, indent = '\t', ensure_ascii = False)
 		f.write('\n')
-	os.replace(tmp_file, DATA_FILE)
+	os.replace(tmp_file, file)
 
 # Return the next free id of an entity and advance its counter (ids are never reused)
 def next_id(data, entity):
@@ -196,3 +198,32 @@ def load_presets():
 	with open(PRESETS_FILE, 'r', encoding = 'utf-8') as f:
 		data = json.load(f)
 	save_data(data)
+
+# ---------- USERS ----------
+
+# Read the users file (empty list the first time, when the file does not exist yet)
+def load_users():
+	if not os.path.exists(USERS_FILE):
+		return {'users': [], 'next_id': 1}
+	with open(USERS_FILE, 'r', encoding = 'utf-8') as f:
+		return json.load(f)
+
+# Return the user with the given username, or None
+def get_user_by_name(username):
+	for user in load_users()['users']:
+		if user['username'] == username:
+			return user
+	return None
+
+# Return the user with the given id, or None
+def get_user_by_id(user_id):
+	return find_by_id(load_users()['users'], user_id)
+
+# CREATE: save a new user with the password fingerprint (never the password itself)
+def create_user(username, secret):
+	data = load_users()
+	user = {'id': data['next_id'], 'username': username, 'secret': secret}
+	data['next_id'] += 1
+	data['users'].append(user)
+	save_data(data, USERS_FILE)
+	return user

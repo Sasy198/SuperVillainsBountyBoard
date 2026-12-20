@@ -1,10 +1,13 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from auth import get_current_user
 from schemas import VillainCreate, VillainUpdate, VillainOut, MisdeedCreate, MisdeedOut, HunterCreate, HunterUpdate, HunterOut
 import storage
 
 router = APIRouter(
 	prefix = '/api'
 )
+
+# GET routes are public, every route that changes data has user = Depends(get_current_user): without a valid token -> 401
 
 # ---------- SUPERVILLAINS ----------
 
@@ -29,7 +32,7 @@ async def show_villain(villain_id:int):
 POST http://127.0.0.1:8000/api/supervillains -> JSON Data
 '''
 @router.post('/supervillains', tags = ['supervillains'], status_code = 201, response_model = VillainOut)
-async def add_villain(v:VillainCreate):
+async def add_villain(v:VillainCreate, user = Depends(get_current_user)):
 	return storage.create_villain(v.model_dump())
 
 '''
@@ -37,7 +40,7 @@ async def add_villain(v:VillainCreate):
 PATCH http://127.0.0.1:8000/api/supervillains/1 -> JSON Data
 '''
 @router.patch('/supervillains/{villain_id}', tags = ['supervillains'], response_model = VillainOut)
-async def modify_villain(v:VillainUpdate, villain_id:int):
+async def modify_villain(v:VillainUpdate, villain_id:int, user = Depends(get_current_user)):
 	return storage.update_villain(villain_id, v.model_dump(exclude_none = True))
 
 '''
@@ -45,7 +48,7 @@ async def modify_villain(v:VillainUpdate, villain_id:int):
 DELETE http://127.0.0.1:8000/api/supervillains/1 -> no content
 '''
 @router.delete('/supervillains/{villain_id}', tags = ['supervillains'], status_code = 204)
-async def delete_villain(villain_id:int):
+async def delete_villain(villain_id:int, user = Depends(get_current_user)):
 	storage.delete_villain(villain_id)
 
 # ---------- MISDEEDS ----------
@@ -71,7 +74,7 @@ async def show_misdeed(misdeed_id:int):
 POST http://127.0.0.1:8000/api/misdeeds -> JSON Data
 '''
 @router.post('/misdeeds', tags = ['misdeeds'], status_code = 201, response_model = MisdeedOut)
-async def add_misdeed(m:MisdeedCreate):
+async def add_misdeed(m:MisdeedCreate, user = Depends(get_current_user)):
 	return storage.create_misdeed(m.model_dump())
 
 '''
@@ -79,7 +82,7 @@ async def add_misdeed(m:MisdeedCreate):
 PUT http://127.0.0.1:8000/api/misdeeds/1 -> JSON Data
 '''
 @router.put('/misdeeds/{misdeed_id}', tags = ['misdeeds'], response_model = MisdeedOut)
-async def modify_misdeed(m:MisdeedCreate, misdeed_id:int):
+async def modify_misdeed(m:MisdeedCreate, misdeed_id:int, user = Depends(get_current_user)):
 	return storage.replace_misdeed(misdeed_id, m.model_dump())
 
 '''
@@ -87,7 +90,7 @@ async def modify_misdeed(m:MisdeedCreate, misdeed_id:int):
 DELETE http://127.0.0.1:8000/api/misdeeds/1 -> no content
 '''
 @router.delete('/misdeeds/{misdeed_id}', tags = ['misdeeds'], status_code = 204)
-async def delete_misdeed(misdeed_id:int):
+async def delete_misdeed(misdeed_id:int, user = Depends(get_current_user)):
 	storage.delete_misdeed(misdeed_id)
 
 # ---------- BOUNTY HUNTERS ----------
@@ -113,7 +116,7 @@ async def show_hunter(hunter_id:int):
 POST http://127.0.0.1:8000/api/bounty_hunters -> JSON Data
 '''
 @router.post('/bounty_hunters', tags = ['bounty_hunters'], status_code = 201, response_model = HunterOut)
-async def add_hunter(h:HunterCreate):
+async def add_hunter(h:HunterCreate, user = Depends(get_current_user)):
 	return storage.create_hunter(h.model_dump())
 
 '''
@@ -121,7 +124,7 @@ async def add_hunter(h:HunterCreate):
 PATCH http://127.0.0.1:8000/api/bounty_hunters/1 -> JSON Data
 '''
 @router.patch('/bounty_hunters/{hunter_id}', tags = ['bounty_hunters'], response_model = HunterOut)
-async def modify_hunter(h:HunterUpdate, hunter_id:int):
+async def modify_hunter(h:HunterUpdate, hunter_id:int, user = Depends(get_current_user)):
 	return storage.update_hunter(hunter_id, h.model_dump(exclude_none = True))
 
 '''
@@ -129,7 +132,7 @@ async def modify_hunter(h:HunterUpdate, hunter_id:int):
 DELETE http://127.0.0.1:8000/api/bounty_hunters/1 -> no content
 '''
 @router.delete('/bounty_hunters/{hunter_id}', tags = ['bounty_hunters'], status_code = 204)
-async def delete_hunter(hunter_id:int):
+async def delete_hunter(hunter_id:int, user = Depends(get_current_user)):
 	storage.delete_hunter(hunter_id)
 
 # ---------- PRESETS ----------
@@ -139,7 +142,7 @@ async def delete_hunter(hunter_id:int):
 POST http://127.0.0.1:8000/api/presets/load -> JSON Data
 '''
 @router.post('/presets/load', tags = ['presets'])
-async def load_presets():
+async def load_presets(user = Depends(get_current_user)):
 	storage.load_presets()
 	return {
 		'message': 'personaggi predefiniti caricati',

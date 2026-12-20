@@ -10,3 +10,6 @@ static/img/avatars/*
 !static/img/avatars/.gitkeep
 # Internal notes of the team (Italian)
 docs_interni/
+# Secret key of the JWT and registered users stay on the local PC
+.env
+users.json

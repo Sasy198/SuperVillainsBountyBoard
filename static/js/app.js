@@ -3,6 +3,8 @@ const API_VILLAINS = './api/supervillains';
 const API_MISDEEDS = './api/misdeeds';
 const API_HUNTERS = './api/bounty_hunters';
 const API_PRESETS = './api/presets/load';
+const API_REGISTER = './auth/register';
+const API_LOGIN = './auth/login';
 const AVATAR_DIR = './static/img/avatars/';
 const VIDEO_DIR = './static/video/';
 const AVATAR_NONE = '🦹';
@@ -19,6 +21,9 @@ const $ = (selector) => document.querySelector(selector);
 let villainsLst = [];
 let misdeedsLst = [];
 let huntersLst = [];
+
+// Token received with the login: sessionStorage keeps it until the browser tab is closed
+let token = sessionStorage.getItem('token');
 
 // ---------- HELPERS ----------
 
@@ -53,6 +58,11 @@ const errorMessage = (status, detail) => {
 // Perform a JSON HTTP request and throw on non-OK responses (204 has no body)
 const requestJson = async (url, options = {}) => {
 	const res = await fetch(url, options);
+	// 401: the token is missing, wrong or expired -> logout and ask to log in again
+	if (res.status === 401) {
+		logout();
+		throw new Error('Sessione scaduta: accedi di nuovo');
+	}
 	if (!res.ok) {
 		let detail = '';
 		try {
@@ -66,10 +76,13 @@ const requestJson = async (url, options = {}) => {
 	return res.json();
 };
 
-// Build the fetch options of a request with a JSON body
+// Header with the token, sent with every request that changes data
+const authHeader = () => ({ 'Authorization': `Bearer ${token}` });
+
+// Build the fetch options of a request with a JSON body (and the token)
 const jsonOptions = (method, body) => ({
 	method: method,
-	headers: { 'Content-Type': 'application/json' },
+	headers: { 'Content-Type': 'application/json', ...authHeader() },
 	body: JSON.stringify(body)
 });
 
@@ -137,7 +150,7 @@ const villainBodyHtml = (v) => `
 	</div>
 	${badgeHtml(STATUS_CLASS, v.capture_status)}
 	<ul class="char-misdeeds">${villainMisdeedsHtml(v.id)}</ul>
-	<div class="btn-group mt-auto" role="group">
+	<div class="btn-group mt-auto auth-only" role="group">
 		<button class="btn btn-outline-warning" onclick="editVillain(${v.id})">✏️ Modifica</button>
 		<button class="btn btn-outline-danger" onclick="removeVillain(${v.id})">🗑️ Elimina</button>
 	</div>
@@ -160,7 +173,7 @@ const villainCard = (v) => `
 const hunterBodyHtml = (h) => `
 	<h3 class="char-alias">${escapeHtml(h.alias)}</h3>
 	${h.description ? `<p class="char-description">${escapeHtml(h.description)}</p>` : ''}
-	<div class="btn-group mt-auto" role="group">
+	<div class="btn-group mt-auto auth-only" role="group">
 		<button class="btn btn-outline-info" onclick="editHunter(${h.id})">✏️ Modifica</button>
 		<button class="btn btn-outline-danger" onclick="removeHunter(${h.id})">🗑️ Elimina</button>
 	</div>
@@ -200,7 +213,7 @@ const misdeedRow = (m) => `
 		<td id="m_description_${m.id}">${escapeHtml(m.description)}</td>
 		<td id="m_severity_${m.id}">${badgeHtml(SEVERITY_CLASS, m.severity)}</td>
 		<td id="m_bonus_${m.id}">${m.bounty_bonus}</td>
-		<td id="m_actions_${m.id}">
+		<td id="m_actions_${m.id}" class="auth-only">
 			<div class="btn-group" role="group">
 				<button class="btn btn-outline-warning" onclick="editMisdeed(${m.id})">✏️</button>
 				<button class="btn btn-outline-danger" onclick="removeMisdeed(${m.id})">🗑️</button>
@@ -312,7 +325,7 @@ const modifyVillain = async (id) => {
 // DELETE: remove a supervillain (the server answers 409 if it still has misdeeds)
 const removeVillain = async (id) => {
 	try {
-		await requestJson(`${API_VILLAINS}/${id}`, { method: 'DELETE' });
+		await requestJson(`${API_VILLAINS}/${id}`, { method: 'DELETE', headers: authHeader() });
 		await refresh();
 	} catch (err) {
 		console.error('Failed to delete the supervillain:', err);
@@ -375,7 +388,7 @@ const modifyMisdeed = async (id) => {
 // DELETE: remove a misdeed
 const removeMisdeed = async (id) => {
 	try {
-		await requestJson(`${API_MISDEEDS}/${id}`, { method: 'DELETE' });
+		await requestJson(`${API_MISDEEDS}/${id}`, { method: 'DELETE', headers: authHeader() });
 		await refresh();
 	} catch (err) {
 		console.error('Failed to delete the misdeed:', err);
@@ -438,7 +451,7 @@ const modifyHunter = async (id) => {
 // DELETE: remove a bounty hunter
 const removeHunter = async (id) => {
 	try {
-		await requestJson(`${API_HUNTERS}/${id}`, { method: 'DELETE' });
+		await requestJson(`${API_HUNTERS}/${id}`, { method: 'DELETE', headers: authHeader() });
 		await refresh();
 	} catch (err) {
 		console.error('Failed to delete the bounty hunter:', err);
@@ -452,12 +465,61 @@ const removeHunter = async (id) => {
 const loadPresets = async () => {
 	if (!confirm('Sostituire TUTTI i dati attuali con i personaggi predefiniti?')) return;
 	try {
-		await requestJson(API_PRESETS, { method: 'POST' });
+		await requestJson(API_PRESETS, { method: 'POST', headers: authHeader() });
 		await refresh();
 	} catch (err) {
 		console.error('Failed to load the predefined characters:', err);
 		alert('Impossibile caricare i personaggi predefiniti.\n' + err.message);
 	}
+};
+
+// ---------- LOGIN ----------
+
+// UI: show the write controls only when logged in (see .auth-only and .guest-only in style.css)
+const showLogin = () => {
+	document.body.classList.toggle('logged-in', token !== null);
+	$('#auth_username').textContent = sessionStorage.getItem('username') ?? '';
+};
+
+// LOGIN: username and password are sent as a form (OAuth2 standard), the answer is the token
+const login = async () => {
+	const form = new URLSearchParams();
+	form.append('username', $('#username').value.trim());
+	form.append('password', $('#password').value);
+	try {
+		const data = await requestJson(API_LOGIN, { method: 'POST', body: form });
+		token = data.access_token;
+		sessionStorage.setItem('token', token);
+		sessionStorage.setItem('username', $('#username').value.trim());
+		$('#password').value = '';
+		showLogin();
+	} catch (err) {
+		console.error('Failed to log in:', err);
+		alert('Username o password sbagliati.');
+	}
+};
+
+// REGISTER: create the account (JSON), then log in with the same data
+const register = async () => {
+	const user = {
+		username: $('#username').value.trim(),
+		password: $('#password').value
+	};
+	try {
+		await requestJson(API_REGISTER, jsonOptions('POST', user));
+		await login();
+	} catch (err) {
+		console.error('Failed to register:', err);
+		alert('Impossibile registrarsi.\n' + err.message);
+	}
+};
+
+// LOGOUT: forget the token (the server keeps no list of logged users)
+const logout = () => {
+	token = null;
+	sessionStorage.removeItem('token');
+	sessionStorage.removeItem('username');
+	showLogin();
 };
 
 // UI: when a clip starts, pause all the other clips
@@ -468,4 +530,5 @@ document.addEventListener('play', (event) => {
 }, true);
 
 // The page already contains the initial state (Jinja2): load the lists so that editing works
+showLogin();
 refresh();

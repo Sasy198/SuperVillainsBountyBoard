@@ -31,14 +31,26 @@
 			<span class="stat-label">Cacciatori di taglie</span>
 		</div>
 	</div>
-	<button class="btn btn-outline-warning mt-4" onclick="loadPresets()">🎲 Carica i personaggi predefiniti</button>
+	{# LOGIN: visible to guests; after the login it shows the username and the logout button #}
+	<div class="auth-bar guest-only">
+		<input type="text" id="username" class="form-control" placeholder="Username" aria-label="username" />
+		<input type="password" id="password" class="form-control" placeholder="Password" aria-label="password" />
+		<button class="btn btn-warning" onclick="login()">🔑 Accedi</button>
+		<button class="btn btn-outline-warning" onclick="register()">📝 Registrati</button>
+	</div>
+	<p class="auth-hint guest-only">Accedi per aggiungere, modificare ed eliminare i personaggi</p>
+	<div class="auth-bar auth-only">
+		<span class="auth-user">🦸 Ciao, <b id="auth_username"></b></span>
+		<button class="btn btn-outline-secondary" onclick="logout()">🚪 Esci</button>
+		<button class="btn btn-outline-warning" onclick="loadPresets()">🎲 Carica i personaggi predefiniti</button>
+	</div>
 </header>
 
 {# SUPERVILLAINS: initial state rendered by Jinja2, then app.js redraws the cards with fetch() #}
 <h2 class="section-title">🦹 I più ricercati</h2>
 
 {# Quick-insert form for a new supervillain #}
-<div class="new-villain mb-4">
+<div class="new-villain auth-only mb-4">
 	<div class="row g-2 align-items-end">
 		<div class="col-md-3"><input type="text" id="alias_X" class="form-control" placeholder="Nome" aria-label="nome" /></div>
 		<div class="col-md-2"><input type="number" id="bounty_X" class="form-control" placeholder="Taglia" min="0" aria-label="taglia di base" /></div>
@@ -86,7 +98,7 @@
 					<li>{{ m.description }}</li>
 					{% endfor %}
 				</ul>
-				<div class="btn-group mt-auto" role="group">
+				<div class="btn-group mt-auto auth-only" role="group">
 					<button class="btn btn-outline-warning" onclick="editVillain({{ v.id }})">✏️ Modifica</button>
 					<button class="btn btn-outline-danger" onclick="removeVillain({{ v.id }})">🗑️ Elimina</button>
 				</div>
@@ -100,7 +112,7 @@
 <h2 class="section-title">💰 Cacciatori di taglie</h2>
 
 {# Quick-insert form for a new bounty hunter #}
-<div class="new-villain new-hunter mb-4">
+<div class="new-villain new-hunter auth-only mb-4">
 	<div class="row g-2 align-items-end">
 		<div class="col-md-3"><input type="text" id="h_alias_X" class="form-control" placeholder="Nome" aria-label="nome" /></div>
 		<div class="col-md-4"><input type="text" id="h_description_X" class="form-control" placeholder="Descrizione" aria-label="descrizione" /></div>
@@ -132,7 +144,7 @@
 			<div class="char-body" id="h_body_{{ h.id }}">
 				<h3 class="char-alias">{{ h.alias }}</h3>
 				{% if h.description %}<p class="char-description">{{ h.description }}</p>{% endif %}
-				<div class="btn-group mt-auto" role="group">
+				<div class="btn-group mt-auto auth-only" role="group">
 					<button class="btn btn-outline-info" onclick="editHunter({{ h.id }})">✏️ Modifica</button>
 					<button class="btn btn-outline-danger" onclick="removeHunter({{ h.id }})">🗑️ Elimina</button>
 				</div>
@@ -152,9 +164,9 @@
 				<th>Descrizione</th>
 				<th>Gravità</th>
 				<th>Bonus taglia</th>
-				<th>Azioni</th>
+				<th class="auth-only">Azioni</th>
 			</tr>
-			<tr>
+			<tr class="auth-only">
 				<td>
 					<select id="m_villain_X" class="form-select" aria-label="super-criminale">
 						{% for v in villains %}
@@ -188,7 +200,7 @@
 				<td id="m_description_{{ m.id }}">{{ m.description }}</td>
 				<td id="m_severity_{{ m.id }}"><span class="badge {{ severity_class[m.severity] }}">{{ labels[m.severity] }}</span></td>
 				<td id="m_bonus_{{ m.id }}">{{ m.bounty_bonus }}</td>
-				<td id="m_actions_{{ m.id }}">
+				<td id="m_actions_{{ m.id }}" class="auth-only">
 					<div class="btn-group" role="group">
 						<button class="btn btn-outline-warning" onclick="editMisdeed({{ m.id }})">✏️</button>
 						<button class="btn btn-outline-danger" onclick="removeMisdeed({{ m.id }})">🗑️</button>

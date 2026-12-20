@@ -2,7 +2,7 @@
 
 School project for **TPSIT** (Winter Break Project 2026/2027, project n. 9) by team **Bounty Bytes💰**.
 
-A small web application to manage a board of *wanted* supervillains, shown as big cards with a playable video clip, the misdeeds they committed and the bounty on their heads, together with the bounty hunters chasing them. The total bounty of each supervillain is calculated from the base bounty plus the bonus of every misdeed.
+A small web application to manage a board of *wanted* supervillains, shown as big cards with a playable video clip, the misdeeds they committed and the bounty on their heads, together with the bounty hunters chasing them. Everyone can look at the board; only registered users who log in (JWT) can change it. The total bounty of each supervillain is calculated from the base bounty plus the bonus of every misdeed.
 
 The characters are parodies of Italian TV and TikTok personalities, always shown with an invented alias. All the misdeeds are invented, harmless jokes. The user interface and the data are in Italian; the code, the API and this README are in English.
 
@@ -23,6 +23,7 @@ The characters are parodies of Italian TV and TikTok personalities, always shown
 - **JavaScript** (`fetch()`) to call the API without reloading the page
 - **Bootstrap 5.3.3** (CDN, dark theme)
 - **JSON file** as persistent storage
+- **JWT** login with **PyJWT**, password hashes with **pwdlib** (Argon2), settings in `.env` with **python-dotenv**
 
 ## Repository structure
 
@@ -30,12 +31,17 @@ The characters are parodies of Italian TV and TikTok personalities, always shown
 SuperVillainsBountyBoard/
 ├── main.py                       # creates the FastAPI app, mounts /static, includes the routers
 ├── schemas.py                    # Pydantic models (request bodies and responses)
-├── storage.py                    # reads and writes the JSON file (the only module that touches it)
+├── storage.py                    # reads and writes the JSON files (the only module that touches them)
+├── auth.py                       # password hashes, creation and check of the JWT
+├── config.py                     # reads the settings from .env
+├── .env.example                  # copy it to .env and write a secret key (.env is not on GitHub)
+├── users.json                    # registered users (created at the first registration, not on GitHub)
 ├── supervillains_board.json      # current data
 ├── supervillains_presets.json    # predefined characters (copy used by "Load predefined characters")
 ├── requirements.txt
 ├── routers/
 │   ├── api.py                    # REST API under /api
+│   ├── auth.py                   # register and login under /auth
 │   └── views.py                  # HTML pages
 ├── templates/
 │   ├── base.html                 # common layout
@@ -57,28 +63,34 @@ SuperVillainsBountyBoard/
 
 IDs are progressive integers and are never reused (counters in `next_ids`).
 
+Users are saved in `users.json` (`id`, `username`, `secret` = Argon2 hash of the password, never the password itself), separated from the characters so that loading the presets does not delete the accounts.
+
 ## API endpoints
+
+All the `GET` routes are public. Every route that changes data (🔒) needs the header `Authorization: Bearer <token>`, otherwise it answers **401**.
 
 | Method | Endpoint | Description | Success | Errors |
 |:--|:--|:--|:--|:--|
+| POST | `/auth/register` | create an account (JSON: `username`, `password`) | 201 | 409 (username taken), 422 |
+| POST | `/auth/login` | log in (form data: `username`, `password`), returns `access_token` | 200 | 401 |
 | GET | `/api/supervillains` | list of supervillains with their total bounty | 200 | |
 | GET | `/api/supervillains/{villain_id}` | one supervillain with its total bounty | 200 | 404, 422 |
-| POST | `/api/supervillains` | create a supervillain | 201 | 422 |
-| PATCH | `/api/supervillains/{villain_id}` | change only the fields sent | 200 | 404, 422 |
-| DELETE | `/api/supervillains/{villain_id}` | delete a supervillain | 204 | 404, 409 (it still has misdeeds) |
+| POST 🔒 | `/api/supervillains` | create a supervillain | 201 | 422, 401 |
+| PATCH 🔒 | `/api/supervillains/{villain_id}` | change only the fields sent | 200 | 404, 422, 401 |
+| DELETE 🔒 | `/api/supervillains/{villain_id}` | delete a supervillain | 204 | 404, 409 (it still has misdeeds), 401 |
 | GET | `/api/misdeeds` | list of misdeeds | 200 | |
 | GET | `/api/misdeeds/{misdeed_id}` | one misdeed | 200 | 404, 422 |
-| POST | `/api/misdeeds` | create a misdeed | 201 | 422 (also when `villain_id` does not exist) |
-| PUT | `/api/misdeeds/{misdeed_id}` | replace all the fields of a misdeed | 200 | 404, 422 |
-| DELETE | `/api/misdeeds/{misdeed_id}` | delete a misdeed | 204 | 404 |
+| POST 🔒 | `/api/misdeeds` | create a misdeed | 201 | 422 (also when `villain_id` does not exist), 401 |
+| PUT 🔒 | `/api/misdeeds/{misdeed_id}` | replace all the fields of a misdeed | 200 | 404, 422, 401 |
+| DELETE 🔒 | `/api/misdeeds/{misdeed_id}` | delete a misdeed | 204 | 404, 401 |
 | GET | `/api/bounty_hunters` | list of bounty hunters | 200 | |
 | GET | `/api/bounty_hunters/{hunter_id}` | one bounty hunter | 200 | 404, 422 |
-| POST | `/api/bounty_hunters` | create a bounty hunter | 201 | 422 |
-| PATCH | `/api/bounty_hunters/{hunter_id}` | change only the fields sent | 200 | 404, 422 |
-| DELETE | `/api/bounty_hunters/{hunter_id}` | delete a bounty hunter | 204 | 404 |
-| POST | `/api/presets/load` | replace **all** data with the predefined characters | 200 | |
+| POST 🔒 | `/api/bounty_hunters` | create a bounty hunter | 201 | 422, 401 |
+| PATCH 🔒 | `/api/bounty_hunters/{hunter_id}` | change only the fields sent | 200 | 404, 422, 401 |
+| DELETE 🔒 | `/api/bounty_hunters/{hunter_id}` | delete a bounty hunter | 204 | 404, 401 |
+| POST 🔒 | `/api/presets/load` | replace **all** data with the predefined characters | 200 | 401 |
 
-HTML pages: `GET /` redirects to `GET /supervillains`. The interactive API documentation (Swagger UI) is at `/docs`.
+HTML pages: `GET /` redirects to `GET /supervillains`. The interactive API documentation (Swagger UI) is at `/docs`: click **Authorize** 🔒 and log in to try the protected routes.
 
 ## Setup (first time only, Windows CMD)
 
@@ -88,7 +100,10 @@ cd SuperVillainsBountyBoard
 python -m venv venv
 venv\Scripts\activate.bat
 pip install -r requirements.txt
+copy .env.example .env
 ```
+
+Then open `.env` and replace the value of `JWT_SECRET_KEY` with a long random string (for example the output of `python -c "import secrets; print(secrets.token_hex(32))"`).
 
 ## How to run the app
 
@@ -106,7 +121,7 @@ pip install -r requirements.txt
 	```
 
 	The server is ready when the terminal shows `Application startup complete`.
-4. Open <http://127.0.0.1:8000> in the browser for the board, or <http://127.0.0.1:8000/docs> for Swagger UI.
+4. Open <http://127.0.0.1:8000> in the browser for the board, or <http://127.0.0.1:8000/docs> for Swagger UI. To change the data, write a username and a password at the top of the page and click **Registrati** (first time) or **Accedi**.
 5. To stop the server, go back to the Command Prompt and press **Ctrl+C**.
 
 The IDs are progressive (supervillains 1-10, misdeeds 1-13 and bounty hunters 1-4 with the predefined characters) and are returned by `GET /api/supervillains`, `GET /api/misdeeds` and `GET /api/bounty_hunters`.
@@ -127,7 +142,7 @@ The IDs are progressive (supervillains 1-10, misdeeds 1-13 and bounty hunters 1-
 	```
 
 	Il server è pronto quando il terminale mostra `Application startup complete`.
-4. Apri <http://127.0.0.1:8000> nel browser per la bacheca, oppure <http://127.0.0.1:8000/docs> per Swagger UI.
+4. Apri <http://127.0.0.1:8000> nel browser per la bacheca, oppure <http://127.0.0.1:8000/docs> per Swagger UI. Per modificare i dati scrivi username e password in alto nella pagina e clicca **Registrati** (la prima volta) o **Accedi**.
 5. Per fermare il server, torna nel Prompt dei comandi e premi **Ctrl+C**.
 
 Gli id sono progressivi (con i personaggi predefiniti: criminali da 1 a 10, malefatte da 1 a 13, cacciatori di taglie da 1 a 4) e li restituiscono `GET /api/supervillains`, `GET /api/misdeeds` e `GET /api/bounty_hunters`.
