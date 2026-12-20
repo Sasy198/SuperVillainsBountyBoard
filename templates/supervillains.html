@@ -74,7 +74,6 @@
 				<span class="stamp">{% if v.capture_status == 'captured' %}Catturato{% else %}Ricercato{% endif %}</span>
 			</div>
 			<div class="char-body" id="body_{{ v.id }}">
-				<span class="char-id">ID {{ v.id }}</span>
 				<h3 class="char-alias">{{ v.alias }}</h3>
 				<div class="bounty-box">
 					<span class="bounty-label">Taglia totale</span>
@@ -112,7 +111,6 @@
 				<span class="stamp">Cacciatore</span>
 			</div>
 			<div class="char-body">
-				<span class="char-id">ID {{ h.id }}</span>
 				<h3 class="char-alias">{{ h.alias }}</h3>
 				{% if h.description %}<p class="char-description">{{ h.description }}</p>{% endif %}
 			</div>
@@ -127,7 +125,6 @@
 	<table class="table table-hover align-middle">
 		<thead>
 			<tr>
-				<th>ID</th>
 				<th>Super-criminale</th>
 				<th>Descrizione</th>
 				<th>Gravità</th>
@@ -135,11 +132,10 @@
 				<th>Azioni</th>
 			</tr>
 			<tr>
-				<td class="text-secondary">auto</td>
 				<td>
 					<select id="m_villain_X" class="form-select" aria-label="super-criminale">
 						{% for v in villains %}
-						<option value="{{ v.id }}">{{ v.id }} - {{ v.alias }}</option>
+						<option value="{{ v.id }}">{{ v.alias }}</option>
 						{% else %}
 						<option value="" disabled selected>(nessun criminale)</option>
 						{% endfor %}
@@ -165,7 +161,6 @@
 		<tbody id="misdeedsLst">
 			{% for m in misdeeds %}
 			<tr id="misdeed_{{ m.id }}">
-				<td class="char-id">{{ m.id }}</td>
 				<td id="m_villain_{{ m.id }}">{{ names[m.villain_id] }}</td>
 				<td id="m_description_{{ m.id }}">{{ m.description }}</td>
 				<td id="m_severity_{{ m.id }}"><span class="badge {{ severity_class[m.severity] }}">{{ labels[m.severity] }}</span></td>

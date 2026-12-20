@@ -177,13 +177,6 @@ body {
 	padding: 18px;
 }
 
-.char-id {
-	color: var(--accent-color);
-	font-family: monospace;
-	font-weight: 700;
-	letter-spacing: 0.05em;
-}
-
 .char-alias {
 	font-family: var(--title-font);
 	text-transform: uppercase;

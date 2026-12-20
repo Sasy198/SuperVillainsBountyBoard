@@ -84,7 +84,7 @@ const villainOptionsHtml = (selectedId = 0) => {
 	if (villainsLst.length === 0) return '<option value="" disabled selected>(nessun criminale)</option>';
 	let options = '';
 	for (const v of villainsLst) {
-		options += `<option value="${v.id}" ${v.id === selectedId ? 'selected' : ''}>${v.id} - ${escapeHtml(v.alias)}</option>`;
+		options += `<option value="${v.id}" ${v.id === selectedId ? 'selected' : ''}>${escapeHtml(v.alias)}</option>`;
 	}
 	return options;
 };
@@ -126,7 +126,6 @@ const villainMisdeedsHtml = (id) => {
 
 // UI: content of a card body (alias, bounty, status, misdeeds, buttons)
 const villainBodyHtml = (v) => `
-	<span class="char-id">ID ${v.id}</span>
 	<h3 class="char-alias">${escapeHtml(v.alias)}</h3>
 	<div class="bounty-box">
 		<span class="bounty-label">Taglia totale</span>
@@ -170,7 +169,6 @@ const showStats = () => {
 // UI: one row of the misdeeds table
 const misdeedRow = (m) => `
 	<tr id="misdeed_${m.id}">
-		<td class="char-id">${m.id}</td>
 		<td id="m_villain_${m.id}">${escapeHtml(villainAlias(m.villain_id))}</td>
 		<td id="m_description_${m.id}">${escapeHtml(m.description)}</td>
 		<td id="m_severity_${m.id}">${badgeHtml(SEVERITY_CLASS, m.severity)}</td>

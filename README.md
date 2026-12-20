@@ -104,7 +104,28 @@ pip install -r requirements.txt
 4. Open <http://127.0.0.1:8000> in the browser for the board, or <http://127.0.0.1:8000/docs> for Swagger UI.
 5. To stop the server, go back to the Command Prompt and press **Ctrl+C**.
 
-The IDs needed by the routes with `{villain_id}` and `{misdeed_id}` are shown on every card and in the misdeeds table, and they are also returned by `GET /api/supervillains` and `GET /api/misdeeds`.
+The IDs are progressive (supervillains 1-10 and misdeeds 1-13 with the predefined characters) and are returned by `GET /api/supervillains` and `GET /api/misdeeds`.
+
+## Come avviare l'app (italiano)
+
+1. Apri la cartella del progetto, clicca sulla barra dell'indirizzo di Esplora file, scrivi `cmd` e premi Invio: si apre il Prompt dei comandi dentro la cartella.
+2. Attiva l'ambiente virtuale:
+
+	```text
+	venv\Scripts\activate.bat
+	```
+
+3. Avvia il server:
+
+	```text
+	python main.py
+	```
+
+	Il server è pronto quando il terminale mostra `Application startup complete`.
+4. Apri <http://127.0.0.1:8000> nel browser per la bacheca, oppure <http://127.0.0.1:8000/docs> per Swagger UI.
+5. Per fermare il server, torna nel Prompt dei comandi e premi **Ctrl+C**.
+
+Gli id sono progressivi (con i personaggi predefiniti: criminali da 1 a 10, malefatte da 1 a 13) e li restituiscono `GET /api/supervillains` e `GET /api/misdeeds`.
 
 ## JSON example
 
