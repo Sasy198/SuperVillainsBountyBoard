@@ -4,7 +4,7 @@ School project for **TPSIT** (Winter Break Project 2026/2027, project n. 9) by t
 
 A small web application to manage a board of *wanted* supervillains, shown as big cards with a playable video clip,, the misdeeds they committed and the bounty on their heads. The total bounty of each supervillain is calculated from the base bounty plus the bonus of every misdeed.
 
-The characters are parodies of Italian TV and TikTok personalities, always shown with an invented alias. All the misdeeds are invented, harmless jokes.
+The characters are parodies of Italian TV and TikTok personalities, always shown with an invented alias. All the misdeeds are invented, harmless jokes. The user interface and the data are in Italian; the code, the API and this README are in English.
 
 ## Team
 
@@ -53,7 +53,7 @@ SuperVillainsBountyBoard/
 |:--|:--|:--|
 | `supervillains` | `id`, `alias`, `bounty`, `capture_status` (`at_large` / `captured`), `avatar`, `video` | `total_bounty` is calculated on every read, never stored. `avatar` and `video` are plain file names (`.mp4` / `.webm` for videos) |
 | `misdeeds` | `id`, `villain_id`, `description`, `severity` (`low` / `medium` / `high`), `bounty_bonus` | `villain_id` must belong to an existing supervillain |
-| `bounty_hunters` | `id`, `alias`, `avatar`, `video` | **work in progress**: shown in the page, API and CRUD coming next |
+| `bounty_hunters` | `id`, `alias`, `description`, `avatar`, `video` | **work in progress**: shown in the page, API and CRUD coming next |
 
 IDs are progressive integers and are never reused (counters in `next_ids`).
 
@@ -92,11 +92,11 @@ Then open <http://127.0.0.1:8000> for the board and <http://127.0.0.1:8000/docs>
 
 ```json
 {
-	"alias": "Lady Stellar",
+	"alias": "Lady Stellare",
 	"bounty": 6000,
 	"capture_status": "at_large",
-	"avatar": "lady_stellar.jpg",
-	"video": "lady_stellar.mp4"
+	"avatar": "lady_stellare.jpg",
+	"video": "lady_stellare.mp4"
 }
 ```
 
@@ -105,11 +105,11 @@ Response `201 Created`:
 ```json
 {
 	"id": 11,
-	"alias": "Lady Stellar",
+	"alias": "Lady Stellare",
 	"bounty": 6000,
 	"capture_status": "at_large",
-	"avatar": "lady_stellar.jpg",
-	"video": "lady_stellar.mp4",
+	"avatar": "lady_stellare.jpg",
+	"video": "lady_stellare.mp4",
 	"total_bounty": 6000
 }
 ```
@@ -119,7 +119,7 @@ Response `201 Created`:
 ```json
 {
 	"villain_id": 1,
-	"description": "Said \"stellar\" 47 times in a single minute",
+	"description": "Ha detto «stellare» 47 volte in un minuto",
 	"severity": "low",
 	"bounty_bonus": 500
 }

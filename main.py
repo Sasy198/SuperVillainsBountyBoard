@@ -5,7 +5,7 @@ from routers import api, views
 
 app = FastAPI(
 	title = 'Supervillains Bounty Board',
-	description = 'Team Bounty Bytes: REST API for supervillains and their misdeeds'
+	description = 'Team Bounty Bytes: API REST per i super-criminali e le loro malefatte'
 )
 
 app.mount(

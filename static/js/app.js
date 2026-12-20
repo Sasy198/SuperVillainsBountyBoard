@@ -9,6 +9,8 @@ const STATUSES = ['at_large', 'captured'];
 const SEVERITIES = ['low', 'medium', 'high'];
 const STATUS_CLASS = { at_large: 'text-bg-danger', captured: 'text-bg-success' };
 const SEVERITY_CLASS = { low: 'text-bg-info', medium: 'text-bg-warning', high: 'text-bg-danger' };
+// Italian labels shown in the page for the values of status and severity
+const LABELS = { at_large: 'latitante', captured: 'catturato', low: 'bassa', medium: 'media', high: 'alta' };
 const $ = (selector) => document.querySelector(selector);
 
 // Data loaded from the API: the table rows are built from these two lists
@@ -72,14 +74,14 @@ const jsonOptions = (method, body) => ({
 const optionsHtml = (values, selected = '') => {
 	let options = '';
 	for (const value of values) {
-		options += `<option value="${value}" ${value === selected ? 'selected' : ''}>${value.replace('_', ' ')}</option>`;
+		options += `<option value="${value}" ${value === selected ? 'selected' : ''}>${LABELS[value]}</option>`;
 	}
 	return options;
 };
 
 // Build the <option> tags with the supervillains (the selected one is an id)
 const villainOptionsHtml = (selectedId = 0) => {
-	if (villainsLst.length === 0) return '<option value="" disabled selected>(no supervillains)</option>';
+	if (villainsLst.length === 0) return '<option value="" disabled selected>(nessun criminale)</option>';
 	let options = '';
 	for (const v of villainsLst) {
 		options += `<option value="${v.id}" ${v.id === selectedId ? 'selected' : ''}>${escapeHtml(v.alias)}</option>`;
@@ -105,11 +107,11 @@ const mediaHtml = (v) => {
 	return `<div class="clip-empty">${AVATAR_NONE}</div>`;
 };
 
-// Number with thousands separator (7400 -> 7,400)
-const formatNumber = (n) => n.toLocaleString('en-US');
+// Number with thousands separator (7400 -> 7.400)
+const formatNumber = (n) => n.toLocaleString('it-IT', { useGrouping: 'always' });
 
 // Colored badge
-const badgeHtml = (classes, value) => `<span class="badge ${classes[value]}">${escapeHtml(value.replace('_', ' '))}</span>`;
+const badgeHtml = (classes, value) => `<span class="badge ${classes[value]}">${LABELS[value]}</span>`;
 
 // ---------- UI: DRAW THE TABLES (same markup as templates/supervillains.html) ----------
 
@@ -126,15 +128,15 @@ const villainMisdeedsHtml = (id) => {
 const villainBodyHtml = (v) => `
 	<h3 class="char-alias">${escapeHtml(v.alias)}</h3>
 	<div class="bounty-box">
-		<span class="bounty-label">Total bounty</span>
+		<span class="bounty-label">Taglia totale</span>
 		<span class="bounty-total">${formatNumber(v.total_bounty)} 💰</span>
-		<span class="bounty-base">base ${formatNumber(v.bounty)}</span>
+		<span class="bounty-base">di base ${formatNumber(v.bounty)}</span>
 	</div>
 	${badgeHtml(STATUS_CLASS, v.capture_status)}
 	<ul class="char-misdeeds">${villainMisdeedsHtml(v.id)}</ul>
 	<div class="btn-group mt-auto" role="group">
-		<button class="btn btn-outline-warning" onclick="editVillain(${v.id})">✏️ Edit</button>
-		<button class="btn btn-outline-danger" onclick="removeVillain(${v.id})">🗑️ Delete</button>
+		<button class="btn btn-outline-warning" onclick="editVillain(${v.id})">✏️ Modifica</button>
+		<button class="btn btn-outline-danger" onclick="removeVillain(${v.id})">🗑️ Elimina</button>
 	</div>
 `;
 
@@ -144,7 +146,7 @@ const villainCard = (v) => `
 		<article class="char-card ${v.capture_status}">
 			<div class="char-media">
 				${mediaHtml(v)}
-				<span class="stamp">${v.capture_status === 'captured' ? 'Captured' : 'Wanted'}</span>
+				<span class="stamp">${v.capture_status === 'captured' ? 'Catturato' : 'Ricercato'}</span>
 			</div>
 			<div class="char-body" id="body_${v.id}">${villainBodyHtml(v)}</div>
 		</article>
@@ -203,7 +205,7 @@ const refresh = async () => {
 		showTables();
 	} catch (err) {
 		console.error('Failed to load data:', err);
-		alert('Unable to load the data.\n' + err.message);
+		alert('Impossibile caricare i dati.\n' + err.message);
 	}
 };
 
@@ -234,7 +236,7 @@ const addVillain = async () => {
 		await refresh();
 	} catch (err) {
 		console.error('Failed to create the supervillain:', err);
-		alert('Unable to add the supervillain.\n' + err.message);
+		alert('Impossibile aggiungere il criminale.\n' + err.message);
 	}
 };
 
@@ -242,14 +244,14 @@ const addVillain = async () => {
 const editVillain = (id) => {
 	const v = findById(villainsLst, id);
 	$(`#body_${id}`).innerHTML = `
-		<input id="edit_alias_${id}" type="text" class="form-control form-control-lg" placeholder="Alias" value="${escapeHtml(v.alias)}" />
-		<input id="edit_bounty_${id}" type="number" min="0" class="form-control" placeholder="Bounty" value="${v.bounty}" />
+		<input id="edit_alias_${id}" type="text" class="form-control form-control-lg" placeholder="Nome" value="${escapeHtml(v.alias)}" />
+		<input id="edit_bounty_${id}" type="number" min="0" class="form-control" placeholder="Taglia" value="${v.bounty}" />
 		<select id="edit_status_${id}" class="form-select">${optionsHtml(STATUSES, v.capture_status)}</select>
-		<input id="edit_avatar_${id}" type="text" class="form-control" placeholder="Avatar file" value="${escapeHtml(v.avatar ?? '')}" />
-		<input id="edit_video_${id}" type="text" class="form-control" placeholder="Video file" value="${escapeHtml(v.video ?? '')}" />
+		<input id="edit_avatar_${id}" type="text" class="form-control" placeholder="File avatar" value="${escapeHtml(v.avatar ?? '')}" />
+		<input id="edit_video_${id}" type="text" class="form-control" placeholder="File video" value="${escapeHtml(v.video ?? '')}" />
 		<div class="btn-group mt-auto" role="group">
-			<button class="btn btn-outline-success" onclick="modifyVillain(${id})">✅ Save</button>
-			<button class="btn btn-outline-secondary" onclick="refresh()">✖️ Cancel</button>
+			<button class="btn btn-outline-success" onclick="modifyVillain(${id})">✅ Salva</button>
+			<button class="btn btn-outline-secondary" onclick="refresh()">✖️ Annulla</button>
 		</div>
 	`;
 };
@@ -268,7 +270,7 @@ const modifyVillain = async (id) => {
 		await refresh();
 	} catch (err) {
 		console.error('Failed to update the supervillain:', err);
-		alert('Unable to update the supervillain.\n' + err.message);
+		alert('Impossibile modificare il criminale.\n' + err.message);
 	}
 };
 
@@ -279,7 +281,7 @@ const removeVillain = async (id) => {
 		await refresh();
 	} catch (err) {
 		console.error('Failed to delete the supervillain:', err);
-		alert('Unable to delete the supervillain.\n' + err.message);
+		alert('Impossibile eliminare il criminale.\n' + err.message);
 	}
 };
 
@@ -299,7 +301,7 @@ const addMisdeed = async () => {
 		await refresh();
 	} catch (err) {
 		console.error('Failed to create the misdeed:', err);
-		alert('Unable to add the misdeed.\n' + err.message);
+		alert('Impossibile aggiungere la malefatta.\n' + err.message);
 	}
 };
 
@@ -331,7 +333,7 @@ const modifyMisdeed = async (id) => {
 		await refresh();
 	} catch (err) {
 		console.error('Failed to update the misdeed:', err);
-		alert('Unable to update the misdeed.\n' + err.message);
+		alert('Impossibile modificare la malefatta.\n' + err.message);
 	}
 };
 
@@ -342,7 +344,7 @@ const removeMisdeed = async (id) => {
 		await refresh();
 	} catch (err) {
 		console.error('Failed to delete the misdeed:', err);
-		alert('Unable to delete the misdeed.\n' + err.message);
+		alert('Impossibile eliminare la malefatta.\n' + err.message);
 	}
 };
 
@@ -350,13 +352,13 @@ const removeMisdeed = async (id) => {
 
 // LOAD: replace ALL the data with the predefined characters
 const loadPresets = async () => {
-	if (!confirm('Replace ALL the current data with the predefined characters?')) return;
+	if (!confirm('Sostituire TUTTI i dati attuali con i personaggi predefiniti?')) return;
 	try {
 		await requestJson(API_PRESETS, { method: 'POST' });
 		await refresh();
 	} catch (err) {
 		console.error('Failed to load the predefined characters:', err);
-		alert('Unable to load the predefined characters.\n' + err.message);
+		alert('Impossibile caricare i personaggi predefiniti.\n' + err.message);
 	}
 };
 

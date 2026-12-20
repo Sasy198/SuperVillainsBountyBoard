@@ -15,7 +15,7 @@ VIDEO_EXTENSIONS = ('.mp4', '.webm')
 def not_blank(v):
 	v = v.strip()
 	if v == '':
-		raise ValueError('must not be blank')
+		raise ValueError('non può essere vuoto')
 	return v
 
 # Accept only a plain file name with an image extension (empty -> None)
@@ -26,7 +26,7 @@ def valid_avatar(v):
 	if v == '':
 		return None
 	if '/' in v or '\\' in v or not v.lower().endswith(AVATAR_EXTENSIONS):
-		raise ValueError('avatar must be a file name ending with ' + ', '.join(AVATAR_EXTENSIONS))
+		raise ValueError('avatar deve essere un nome di file che finisce con ' + ', '.join(AVATAR_EXTENSIONS))
 	return v
 
 # Accept only a plain file name with a video extension (empty -> None)
@@ -37,7 +37,7 @@ def valid_video(v):
 	if v == '':
 		return None
 	if '/' in v or '\\' in v or not v.lower().endswith(VIDEO_EXTENSIONS):
-		raise ValueError('video must be a file name ending with ' + ', '.join(VIDEO_EXTENSIONS))
+		raise ValueError('video deve essere un nome di file che finisce con ' + ', '.join(VIDEO_EXTENSIONS))
 	return v
 
 # Body of POST /api/supervillains
@@ -77,14 +77,14 @@ class VillainUpdate(BaseModel):
 	@classmethod
 	def check_not_null(cls, v):
 		if v is None:
-			raise ValueError('must not be null')
+			raise ValueError('non può essere null')
 		return v
 
 	@field_validator('alias')
 	@classmethod
 	def check_alias(cls, v):
 		if v is None:
-			raise ValueError('must not be null')
+			raise ValueError('non può essere null')
 		return not_blank(v)
 
 	@field_validator('avatar')

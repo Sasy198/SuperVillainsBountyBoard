@@ -7,174 +7,174 @@
 	"supervillains": [
 		{
 			"id": 1,
-			"alias": "Lady Stellar",
+			"alias": "Lady Stellare",
 			"bounty": 6000,
 			"capture_status": "at_large",
-			"avatar": "lady_stellar.jpg",
-			"video": "lady_stellar.mp4"
+			"avatar": "lady_stellare.jpg",
+			"video": "lady_stellare.mp4"
 		},
 		{
 			"id": 2,
-			"alias": "The Drama Duchess",
+			"alias": "La Duchessa del Dramma",
 			"bounty": 4500,
 			"capture_status": "at_large",
-			"avatar": "drama_duchess.jpg",
-			"video": "drama_duchess.mp4"
+			"avatar": "duchessa_dramma.jpg",
+			"video": "duchessa_dramma.mp4"
 		},
 		{
 			"id": 3,
-			"alias": "The Panettone Bandit",
+			"alias": "La Diva del Drama Napoletano",
 			"bounty": 3000,
 			"capture_status": "captured",
-			"avatar": "panettone_bandit.jpg",
-			"video": "panettone_bandit.mp4"
+			"avatar": "diva_drama_napoletano.jpg",
+			"video": "diva_drama_napoletano.mp4"
 		},
 		{
 			"id": 4,
-			"alias": "The Caffeine Diva",
+			"alias": "La Venditrice di Banane all'Ingrosso",
 			"bounty": 2500,
 			"capture_status": "at_large",
-			"avatar": "caffeine_diva.jpg",
-			"video": "caffeine_diva.mp4"
+			"avatar": "venditrice_banane.jpg",
+			"video": "venditrice_banane.mp4"
 		},
 		{
 			"id": 5,
-			"alias": "The Dunk Master",
+			"alias": "La Regina dello Zuppone",
 			"bounty": 3500,
 			"capture_status": "at_large",
-			"avatar": "dunk_master.jpg",
-			"video": "dunk_master.mp4"
+			"avatar": "regina_zuppone.jpg",
+			"video": "regina_zuppone.mp4"
 		},
 		{
 			"id": 6,
-			"alias": "The Midnight Host",
+			"alias": "La Sovrana dei Talk Show",
 			"bounty": 5000,
 			"capture_status": "captured",
-			"avatar": "midnight_host.jpg",
-			"video": "midnight_host.mp4"
+			"avatar": "sovrana_talk_show.jpg",
+			"video": "sovrana_talk_show.mp4"
 		},
 		{
 			"id": 7,
-			"alias": "The Art Hypnotist",
+			"alias": "L'Ipnotizzatore dell'Arte",
 			"bounty": 7000,
 			"capture_status": "at_large",
-			"avatar": "art_hypnotist.jpg",
-			"video": "art_hypnotist.mp4"
+			"avatar": "ipnotizzatore_arte.jpg",
+			"video": "ipnotizzatore_arte.mp4"
 		},
 		{
 			"id": 8,
-			"alias": "Queen of Shade",
+			"alias": "La Regina degli Artigli",
 			"bounty": 5500,
 			"capture_status": "at_large",
-			"avatar": "queen_of_shade.jpg",
-			"video": "queen_of_shade.mp4"
+			"avatar": "regina_artigli.jpg",
+			"video": "regina_artigli.mp4"
 		},
 		{
 			"id": 9,
-			"alias": "The Screamer",
+			"alias": "L'Urlatrice",
 			"bounty": 6500,
 			"capture_status": "at_large",
-			"avatar": "the_screamer.jpg",
-			"video": "the_screamer.mp4"
+			"avatar": "urlatrice.jpg",
+			"video": "urlatrice.mp4"
 		},
 		{
 			"id": 10,
-			"alias": "The Teleshopping Queen",
+			"alias": "La Regina delle Televendite",
 			"bounty": 8000,
 			"capture_status": "at_large",
-			"avatar": "teleshopping_queen.jpg",
-			"video": "teleshopping_queen.mp4"
+			"avatar": "regina_televendite.jpg",
+			"video": "regina_televendite.mp4"
 		}
 	],
 	"misdeeds": [
 		{
 			"id": 1,
 			"villain_id": 1,
-			"description": "Said \"stellar\" 47 times in a single minute",
+			"description": "Ha detto «stellare» 47 volte in un minuto",
 			"severity": "low",
 			"bounty_bonus": 500
 		},
 		{
 			"id": 2,
 			"villain_id": 1,
-			"description": "Turned a quiet evening into a solo dance show",
+			"description": "Ha trasformato una serata tranquilla nel suo show di ballo",
 			"severity": "medium",
 			"bounty_bonus": 900
 		},
 		{
 			"id": 3,
 			"villain_id": 2,
-			"description": "Mixed up three proverbs in a single sentence",
+			"description": "Ha mescolato tre proverbi in una sola frase",
 			"severity": "low",
 			"bounty_bonus": 400
 		},
 		{
 			"id": 4,
 			"villain_id": 2,
-			"description": "Started a heated debate in the reality house over nothing at all",
+			"description": "Ha scatenato una lite nella casa del reality per niente",
 			"severity": "medium",
 			"bounty_bonus": 800
 		},
 		{
 			"id": 5,
 			"villain_id": 3,
-			"description": "Ate the whole Christmas panettone before Christmas Eve",
+			"description": "Ha pianto, urlato e fatto pace in un solo video di 30 secondi",
 			"severity": "medium",
 			"bounty_bonus": 700
 		},
 		{
 			"id": 6,
 			"villain_id": 4,
-			"description": "Went out for a quick coffee and came back three hours later",
-			"severity": "low",
-			"bounty_bonus": 300
+			"description": "Ha insultato 40 persone in 5 minuti",
+			"severity": "medium",
+			"bounty_bonus": 600
 		},
 		{
 			"id": 7,
 			"villain_id": 5,
-			"description": "Dunked a melon sandwich into a cup of milk",
+			"description": "Ha inzuppato un panino al melone nel latte",
 			"severity": "medium",
 			"bounty_bonus": 600
 		},
 		{
 			"id": 8,
 			"villain_id": 6,
-			"description": "Talked over every single guest for a whole episode",
+			"description": "Ha cacciato dallo studio un ospite perché parlava troppo piano",
 			"severity": "medium",
 			"bounty_bonus": 900
 		},
 		{
 			"id": 9,
 			"villain_id": 7,
-			"description": "Valued a doodle on a napkin at one million euros",
+			"description": "Ha valutato un milione di euro uno scarabocchio su un tovagliolo",
 			"severity": "high",
 			"bounty_bonus": 1500
 		},
 		{
 			"id": 10,
 			"villain_id": 8,
-			"description": "Threw shade at a kettle on live TV",
-			"severity": "medium",
-			"bounty_bonus": 800
+			"description": "Ha chiamato tre assistenti per farsi il bidet, perché con quelle unghie da sola non ci riesce",
+			"severity": "low",
+			"bounty_bonus": 500
 		},
 		{
 			"id": 11,
 			"villain_id": 9,
-			"description": "Screamed so loud that the studio lights flickered",
+			"description": "Ha urlato così forte da far tremolare le luci dello studio",
 			"severity": "high",
 			"bounty_bonus": 2000
 		},
 		{
 			"id": 12,
 			"villain_id": 10,
-			"description": "Asked \"d'accordo?\" to the camera 30 times in one minute",
+			"description": "Ha chiesto «D'accordo?» alla telecamera 30 volte in un minuto",
 			"severity": "low",
 			"bounty_bonus": 500
 		},
 		{
 			"id": 13,
 			"villain_id": 10,
-			"description": "Shouted at the cameraman for zooming in too slowly",
+			"description": "Ha sgridato il cameraman perché zoomava troppo piano",
 			"severity": "medium",
 			"bounty_bonus": 700
 		}
@@ -182,27 +182,31 @@
 	"bounty_hunters": [
 		{
 			"id": 1,
-			"alias": "The Live Sheriff",
-			"avatar": "live_sheriff.jpg",
-			"video": "live_sheriff.mp4"
+			"alias": "Lo Sceriffo della Diretta",
+			"description": "Filma e denuncia ogni malefatta in tempo reale",
+			"avatar": "sceriffo_diretta.jpg",
+			"video": "sceriffo_diretta.mp4"
 		},
 		{
 			"id": 2,
-			"alias": "The Goat Caller",
-			"avatar": "goat_caller.jpg",
-			"video": "goat_caller.mp4"
+			"alias": "Il Domatore di Capre",
+			"description": "Cattura i criminali al grido di «Capra!»",
+			"avatar": "domatore_capre.jpg",
+			"video": "domatore_capre.mp4"
 		},
 		{
 			"id": 3,
-			"alias": "The Throne Guardian",
-			"avatar": "throne_guardian.jpg",
-			"video": "throne_guardian.mp4"
+			"alias": "La Guardiana del Trono",
+			"description": "Dal suo trono non perdona nessuno",
+			"avatar": "guardiana_trono.jpg",
+			"video": "guardiana_trono.mp4"
 		},
 		{
 			"id": 4,
-			"alias": "The White Tuft",
-			"avatar": "white_tuft.jpg",
-			"video": "white_tuft.mp4"
+			"alias": "Il Re del Ciuffo",
+			"description": "Usa il suo ciuffo come radar per trovare chi si nasconde",
+			"avatar": "re_ciuffo.jpg",
+			"video": "re_ciuffo.mp4"
 		}
 	]
 }

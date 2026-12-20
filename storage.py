@@ -47,7 +47,7 @@ def with_total(data, villain):
 # Refuse a villain_id that does not exist (422)
 def check_villain_exists(data, villain_id):
 	if find_by_id(data['supervillains'], villain_id) is None:
-		raise HTTPException(status_code = 422, detail = f'villain_id {villain_id} does not exist')
+		raise HTTPException(status_code = 422, detail = f'Il criminale con villain_id {villain_id} non esiste')
 
 # ---------- SUPERVILLAINS ----------
 
@@ -73,9 +73,9 @@ def update_villain(villain_id, changes):
 	data = load_data()
 	villain = find_by_id(data['supervillains'], villain_id)
 	if villain is None:
-		raise HTTPException(status_code = 404, detail = 'Supervillain not found')
+		raise HTTPException(status_code = 404, detail = 'Criminale non trovato')
 	if not changes:
-		raise HTTPException(status_code = 422, detail = 'No fields to update')
+		raise HTTPException(status_code = 422, detail = 'Nessun campo da modificare')
 	villain.update(changes)
 	save_data(data)
 	return with_total(data, villain)
@@ -85,13 +85,13 @@ def delete_villain(villain_id):
 	data = load_data()
 	villain = find_by_id(data['supervillains'], villain_id)
 	if villain is None:
-		raise HTTPException(status_code = 404, detail = 'Supervillain not found')
+		raise HTTPException(status_code = 404, detail = 'Criminale non trovato')
 	count = 0
 	for misdeed in data['misdeeds']:
 		if misdeed['villain_id'] == villain_id:
 			count += 1
 	if count > 0:
-		raise HTTPException(status_code = 409, detail = f'Supervillain still has {count} misdeed(s): delete them first')
+		raise HTTPException(status_code = 409, detail = f'Il criminale ha ancora {count} malefatta/e: eliminale prima')
 	data['supervillains'].remove(villain)
 	save_data(data)
 
@@ -116,7 +116,7 @@ def replace_misdeed(misdeed_id, fields):
 	data = load_data()
 	misdeed = find_by_id(data['misdeeds'], misdeed_id)
 	if misdeed is None:
-		raise HTTPException(status_code = 404, detail = 'Misdeed not found')
+		raise HTTPException(status_code = 404, detail = 'Malefatta non trovata')
 	check_villain_exists(data, fields['villain_id'])
 	misdeed.update(fields)
 	save_data(data)
@@ -127,7 +127,7 @@ def delete_misdeed(misdeed_id):
 	data = load_data()
 	misdeed = find_by_id(data['misdeeds'], misdeed_id)
 	if misdeed is None:
-		raise HTTPException(status_code = 404, detail = 'Misdeed not found')
+		raise HTTPException(status_code = 404, detail = 'Malefatta non trovata')
 	data['misdeeds'].remove(misdeed)
 	save_data(data)
 

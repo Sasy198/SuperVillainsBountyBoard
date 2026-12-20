@@ -89,6 +89,6 @@ POST http://127.0.0.1:8000/api/presets/load -> JSON Data
 async def load_presets():
 	storage.load_presets()
 	return {
-		'message': 'predefined characters loaded',
+		'message': 'personaggi predefiniti caricati',
 		'success': True
 	}
