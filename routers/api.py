@@ -1,15 +1,10 @@
-from typing import Annotated
-from fastapi import APIRouter, Path
-from schemas import VillainCreate, VillainUpdate, VillainOut, MisdeedCreate, MisdeedOut
+from fastapi import APIRouter
+from schemas import VillainCreate, VillainUpdate, VillainOut, MisdeedCreate, MisdeedOut, HunterCreate, HunterUpdate, HunterOut
 import storage
 
 router = APIRouter(
 	prefix = '/api'
 )
-
-# Path parameters: ids must be positive (id 0 or abc -> 422, valid but missing id -> 404)
-VillainId = Annotated[int, Path(description = 'id of the villain', gt = 0)]
-MisdeedId = Annotated[int, Path(description = 'id of the misdeed', gt = 0)]
 
 # ---------- SUPERVILLAINS ----------
 
@@ -26,7 +21,7 @@ async def show_villains():
 GET http://127.0.0.1:8000/api/supervillains/1 -> JSON Data
 '''
 @router.get('/supervillains/{villain_id}', tags = ['supervillains'], response_model = VillainOut)
-async def show_villain(villain_id:VillainId):
+async def show_villain(villain_id:int):
 	return storage.get_villain(villain_id)
 
 '''
@@ -38,19 +33,19 @@ async def add_villain(v:VillainCreate):
 	return storage.create_villain(v.model_dump())
 
 '''
-# [UPDATE] :: PATCH Method - change only the fields sent (404 if the id does not exist)
+# [UPDATE] :: PATCH Method - change only the fields sent, null fields are ignored (404 if the id does not exist)
 PATCH http://127.0.0.1:8000/api/supervillains/1 -> JSON Data
 '''
 @router.patch('/supervillains/{villain_id}', tags = ['supervillains'], response_model = VillainOut)
-async def modify_villain(v:VillainUpdate, villain_id:VillainId):
-	return storage.update_villain(villain_id, v.model_dump(exclude_unset = True))
+async def modify_villain(v:VillainUpdate, villain_id:int):
+	return storage.update_villain(villain_id, v.model_dump(exclude_none = True))
 
 '''
 # [DELETE] :: DELETE Method - remove a supervillain (204 No Content, 409 if it still has misdeeds)
 DELETE http://127.0.0.1:8000/api/supervillains/1 -> no content
 '''
 @router.delete('/supervillains/{villain_id}', tags = ['supervillains'], status_code = 204)
-async def delete_villain(villain_id:VillainId):
+async def delete_villain(villain_id:int):
 	storage.delete_villain(villain_id)
 
 # ---------- MISDEEDS ----------
@@ -68,7 +63,7 @@ async def show_misdeeds():
 GET http://127.0.0.1:8000/api/misdeeds/1 -> JSON Data
 '''
 @router.get('/misdeeds/{misdeed_id}', tags = ['misdeeds'], response_model = MisdeedOut)
-async def show_misdeed(misdeed_id:MisdeedId):
+async def show_misdeed(misdeed_id:int):
 	return storage.get_misdeed(misdeed_id)
 
 '''
@@ -84,7 +79,7 @@ async def add_misdeed(m:MisdeedCreate):
 PUT http://127.0.0.1:8000/api/misdeeds/1 -> JSON Data
 '''
 @router.put('/misdeeds/{misdeed_id}', tags = ['misdeeds'], response_model = MisdeedOut)
-async def modify_misdeed(m:MisdeedCreate, misdeed_id:MisdeedId):
+async def modify_misdeed(m:MisdeedCreate, misdeed_id:int):
 	return storage.replace_misdeed(misdeed_id, m.model_dump())
 
 '''
@@ -92,8 +87,50 @@ async def modify_misdeed(m:MisdeedCreate, misdeed_id:MisdeedId):
 DELETE http://127.0.0.1:8000/api/misdeeds/1 -> no content
 '''
 @router.delete('/misdeeds/{misdeed_id}', tags = ['misdeeds'], status_code = 204)
-async def delete_misdeed(misdeed_id:MisdeedId):
+async def delete_misdeed(misdeed_id:int):
 	storage.delete_misdeed(misdeed_id)
+
+# ---------- BOUNTY HUNTERS ----------
+
+'''
+# [READ] :: GET Method - all bounty hunters
+GET http://127.0.0.1:8000/api/bounty_hunters -> JSON Data
+'''
+@router.get('/bounty_hunters', tags = ['bounty_hunters'], response_model = list[HunterOut])
+async def show_hunters():
+	return storage.get_hunters()
+
+'''
+# [READ] :: GET Method - one bounty hunter (404 if the id does not exist)
+GET http://127.0.0.1:8000/api/bounty_hunters/1 -> JSON Data
+'''
+@router.get('/bounty_hunters/{hunter_id}', tags = ['bounty_hunters'], response_model = HunterOut)
+async def show_hunter(hunter_id:int):
+	return storage.get_hunter(hunter_id)
+
+'''
+# [CREATE] :: POST Method - add a new bounty hunter (201 Created)
+POST http://127.0.0.1:8000/api/bounty_hunters -> JSON Data
+'''
+@router.post('/bounty_hunters', tags = ['bounty_hunters'], status_code = 201, response_model = HunterOut)
+async def add_hunter(h:HunterCreate):
+	return storage.create_hunter(h.model_dump())
+
+'''
+# [UPDATE] :: PATCH Method - change only the fields sent, null fields are ignored (404 if the id does not exist)
+PATCH http://127.0.0.1:8000/api/bounty_hunters/1 -> JSON Data
+'''
+@router.patch('/bounty_hunters/{hunter_id}', tags = ['bounty_hunters'], response_model = HunterOut)
+async def modify_hunter(h:HunterUpdate, hunter_id:int):
+	return storage.update_hunter(hunter_id, h.model_dump(exclude_none = True))
+
+'''
+# [DELETE] :: DELETE Method - remove a bounty hunter (204 No Content)
+DELETE http://127.0.0.1:8000/api/bounty_hunters/1 -> no content
+'''
+@router.delete('/bounty_hunters/{hunter_id}', tags = ['bounty_hunters'], status_code = 204)
+async def delete_hunter(hunter_id:int):
+	storage.delete_hunter(hunter_id)
 
 # ---------- PRESETS ----------
 

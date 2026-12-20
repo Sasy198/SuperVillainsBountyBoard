@@ -2,7 +2,7 @@
 
 School project for **TPSIT** (Winter Break Project 2026/2027, project n. 9) by team **Bounty Bytes💰**.
 
-A small web application to manage a board of *wanted* supervillains, shown as big cards with a playable video clip,, the misdeeds they committed and the bounty on their heads. The total bounty of each supervillain is calculated from the base bounty plus the bonus of every misdeed.
+A small web application to manage a board of *wanted* supervillains, shown as big cards with a playable video clip, the misdeeds they committed and the bounty on their heads, together with the bounty hunters chasing them. The total bounty of each supervillain is calculated from the base bounty plus the bonus of every misdeed.
 
 The characters are parodies of Italian TV and TikTok personalities, always shown with an invented alias. All the misdeeds are invented, harmless jokes. The user interface and the data are in Italian; the code, the API and this README are in English.
 
@@ -53,7 +53,7 @@ SuperVillainsBountyBoard/
 |:--|:--|:--|
 | `supervillains` | `id`, `alias`, `bounty`, `capture_status` (`at_large` / `captured`), `avatar`, `video` | `total_bounty` is calculated on every read, never stored. `avatar` and `video` are plain file names (`.mp4` / `.webm` for videos) |
 | `misdeeds` | `id`, `villain_id`, `description`, `severity` (`low` / `medium` / `high`), `bounty_bonus` | `villain_id` must belong to an existing supervillain |
-| `bounty_hunters` | `id`, `alias`, `description`, `avatar`, `video` | **work in progress**: shown in the page, API and CRUD coming next |
+| `bounty_hunters` | `id`, `alias`, `description`, `avatar`, `video` | third entity (bonus). `description`, `avatar` and `video` are optional |
 
 IDs are progressive integers and are never reused (counters in `next_ids`).
 
@@ -71,6 +71,11 @@ IDs are progressive integers and are never reused (counters in `next_ids`).
 | POST | `/api/misdeeds` | create a misdeed | 201 | 422 (also when `villain_id` does not exist) |
 | PUT | `/api/misdeeds/{misdeed_id}` | replace all the fields of a misdeed | 200 | 404, 422 |
 | DELETE | `/api/misdeeds/{misdeed_id}` | delete a misdeed | 204 | 404 |
+| GET | `/api/bounty_hunters` | list of bounty hunters | 200 | |
+| GET | `/api/bounty_hunters/{hunter_id}` | one bounty hunter | 200 | 404, 422 |
+| POST | `/api/bounty_hunters` | create a bounty hunter | 201 | 422 |
+| PATCH | `/api/bounty_hunters/{hunter_id}` | change only the fields sent | 200 | 404, 422 |
+| DELETE | `/api/bounty_hunters/{hunter_id}` | delete a bounty hunter | 204 | 404 |
 | POST | `/api/presets/load` | replace **all** data with the predefined characters | 200 | |
 
 HTML pages: `GET /` redirects to `GET /supervillains`. The interactive API documentation (Swagger UI) is at `/docs`.
@@ -104,7 +109,7 @@ pip install -r requirements.txt
 4. Open <http://127.0.0.1:8000> in the browser for the board, or <http://127.0.0.1:8000/docs> for Swagger UI.
 5. To stop the server, go back to the Command Prompt and press **Ctrl+C**.
 
-The IDs are progressive (supervillains 1-10 and misdeeds 1-13 with the predefined characters) and are returned by `GET /api/supervillains` and `GET /api/misdeeds`.
+The IDs are progressive (supervillains 1-10, misdeeds 1-13 and bounty hunters 1-4 with the predefined characters) and are returned by `GET /api/supervillains`, `GET /api/misdeeds` and `GET /api/bounty_hunters`.
 
 ## Come avviare l'app (italiano)
 
@@ -125,7 +130,7 @@ The IDs are progressive (supervillains 1-10 and misdeeds 1-13 with the predefine
 4. Apri <http://127.0.0.1:8000> nel browser per la bacheca, oppure <http://127.0.0.1:8000/docs> per Swagger UI.
 5. Per fermare il server, torna nel Prompt dei comandi e premi **Ctrl+C**.
 
-Gli id sono progressivi (con i personaggi predefiniti: criminali da 1 a 10, malefatte da 1 a 13) e li restituiscono `GET /api/supervillains` e `GET /api/misdeeds`.
+Gli id sono progressivi (con i personaggi predefiniti: criminali da 1 a 10, malefatte da 1 a 13, cacciatori di taglie da 1 a 4) e li restituiscono `GET /api/supervillains`, `GET /api/misdeeds` e `GET /api/bounty_hunters`.
 
 ## JSON example
 
@@ -163,6 +168,14 @@ Response `201 Created`:
 	"description": "Ha detto «stellare» 47 volte in un minuto",
 	"severity": "low",
 	"bounty_bonus": 500
+}
+```
+
+`PATCH /api/bounty_hunters/2` (only the fields sent are changed)
+
+```json
+{
+	"description": "Cattura i criminali al grido di «Capra!»"
 }
 ```
 

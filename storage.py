@@ -148,9 +148,46 @@ def delete_misdeed(misdeed_id):
 
 # ---------- BOUNTY HUNTERS ----------
 
-# READ: all bounty hunters (only shown in the page for now: API and CRUD come with Phase 5)
+# READ: all bounty hunters
 def get_hunters():
 	return load_data()['bounty_hunters']
+
+# READ: one bounty hunter (404 if missing)
+def get_hunter(hunter_id):
+	hunter = find_by_id(load_data()['bounty_hunters'], hunter_id)
+	if hunter is None:
+		raise HTTPException(status_code = 404, detail = 'Cacciatore non trovato')
+	return hunter
+
+# CREATE: add a bounty hunter and return it
+def create_hunter(fields):
+	data = load_data()
+	hunter = {'id': next_id(data, 'bounty_hunters')}
+	hunter.update(fields)
+	data['bounty_hunters'].append(hunter)
+	save_data(data)
+	return hunter
+
+# UPDATE: change only the given fields (404 if missing, 422 if nothing to change)
+def update_hunter(hunter_id, changes):
+	data = load_data()
+	hunter = find_by_id(data['bounty_hunters'], hunter_id)
+	if hunter is None:
+		raise HTTPException(status_code = 404, detail = 'Cacciatore non trovato')
+	if not changes:
+		raise HTTPException(status_code = 422, detail = 'Nessun campo da modificare')
+	hunter.update(changes)
+	save_data(data)
+	return hunter
+
+# DELETE: remove a bounty hunter (404 if missing)
+def delete_hunter(hunter_id):
+	data = load_data()
+	hunter = find_by_id(data['bounty_hunters'], hunter_id)
+	if hunter is None:
+		raise HTTPException(status_code = 404, detail = 'Cacciatore non trovato')
+	data['bounty_hunters'].remove(hunter)
+	save_data(data)
 
 # ---------- PRESETS ----------
 

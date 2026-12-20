@@ -1,10 +1,12 @@
 'use strict';
 const API_VILLAINS = './api/supervillains';
 const API_MISDEEDS = './api/misdeeds';
+const API_HUNTERS = './api/bounty_hunters';
 const API_PRESETS = './api/presets/load';
 const AVATAR_DIR = './static/img/avatars/';
 const VIDEO_DIR = './static/video/';
 const AVATAR_NONE = '🦹';
+const HUNTER_NONE = '🤠';
 const STATUSES = ['at_large', 'captured'];
 const SEVERITIES = ['low', 'medium', 'high'];
 const STATUS_CLASS = { at_large: 'text-bg-danger', captured: 'text-bg-success' };
@@ -13,9 +15,10 @@ const SEVERITY_CLASS = { low: 'text-bg-info', medium: 'text-bg-warning', high: '
 const LABELS = { at_large: 'latitante', captured: 'catturato', low: 'bassa', medium: 'media', high: 'alta' };
 const $ = (selector) => document.querySelector(selector);
 
-// Data loaded from the API: the table rows are built from these two lists
+// Data loaded from the API: the cards and the table rows are built from these lists
 let villainsLst = [];
 let misdeedsLst = [];
+let huntersLst = [];
 
 // ---------- HELPERS ----------
 
@@ -96,15 +99,15 @@ const villainAlias = (id) => {
 };
 
 // Media of a card: the video clip (with the avatar as cover), else the avatar image, else an emoji
-const mediaHtml = (v) => {
+const mediaHtml = (v, emoji = AVATAR_NONE) => {
 	if (v.video) {
 		const poster = v.avatar ? `poster="${AVATAR_DIR}${encodeURIComponent(v.avatar)}"` : '';
 		return `<video class="clip" src="${VIDEO_DIR}${encodeURIComponent(v.video)}" ${poster} controls preload="metadata" playsinline></video>`;
 	}
 	if (v.avatar) {
-		return `<img class="clip" src="${AVATAR_DIR}${encodeURIComponent(v.avatar)}" alt="${escapeHtml(v.alias)}" onerror="this.replaceWith('${AVATAR_NONE}')" />`;
+		return `<img class="clip" src="${AVATAR_DIR}${encodeURIComponent(v.avatar)}" alt="${escapeHtml(v.alias)}" onerror="this.replaceWith('${emoji}')" />`;
 	}
-	return `<div class="clip-empty">${AVATAR_NONE}</div>`;
+	return `<div class="clip-empty">${emoji}</div>`;
 };
 
 // Number with thousands separator (7400 -> 7.400)
@@ -153,6 +156,29 @@ const villainCard = (v) => `
 	</div>
 `;
 
+// UI: content of a bounty hunter card body (alias, description, buttons)
+const hunterBodyHtml = (h) => `
+	<h3 class="char-alias">${escapeHtml(h.alias)}</h3>
+	${h.description ? `<p class="char-description">${escapeHtml(h.description)}</p>` : ''}
+	<div class="btn-group mt-auto" role="group">
+		<button class="btn btn-outline-info" onclick="editHunter(${h.id})">✏️ Modifica</button>
+		<button class="btn btn-outline-danger" onclick="removeHunter(${h.id})">🗑️ Elimina</button>
+	</div>
+`;
+
+// UI: one card of a bounty hunter (same markup as templates/supervillains.html)
+const hunterCard = (h) => `
+	<div class="col" id="hunter_${h.id}">
+		<article class="char-card hunter">
+			<div class="char-media">
+				${mediaHtml(h, HUNTER_NONE)}
+				<span class="stamp">Cacciatore</span>
+			</div>
+			<div class="char-body" id="h_body_${h.id}">${hunterBodyHtml(h)}</div>
+		</article>
+	</div>
+`;
+
 // UI: update the counters of the hero section
 const showStats = () => {
 	let atLarge = 0;
@@ -164,6 +190,7 @@ const showStats = () => {
 	$('#stat_villains').textContent = villainsLst.length;
 	$('#stat_large').textContent = atLarge;
 	$('#stat_total').textContent = formatNumber(total);
+	$('#stat_hunters').textContent = huntersLst.length;
 };
 
 // UI: one row of the misdeeds table
@@ -188,6 +215,10 @@ const showTables = () => {
 	for (const v of villainsLst) villainCards += villainCard(v);
 	$('#villainsLst').innerHTML = villainCards;
 
+	let hunterCards = '';
+	for (const h of huntersLst) hunterCards += hunterCard(h);
+	$('#huntersLst').innerHTML = hunterCards;
+
 	let misdeedRows = '';
 	for (const m of misdeedsLst) misdeedRows += misdeedRow(m);
 	$('#misdeedsLst').innerHTML = misdeedRows;
@@ -197,11 +228,12 @@ const showTables = () => {
 	showStats();
 };
 
-// READ: load supervillains (with total bounty) and misdeeds from the API, then redraw
+// READ: load supervillains (with total bounty), misdeeds and bounty hunters from the API, then redraw
 const refresh = async () => {
 	try {
 		villainsLst = await requestJson(API_VILLAINS);
 		misdeedsLst = await requestJson(API_MISDEEDS);
+		huntersLst = await requestJson(API_HUNTERS);
 		showTables();
 	} catch (err) {
 		console.error('Failed to load data:', err);
@@ -217,6 +249,9 @@ const eraseVillainForm = () => {
 const eraseMisdeedForm = () => {
 	for (const field of ['description', 'bonus']) $(`#m_${field}_X`).value = '';
 	$('#m_severity_X').value = 'low';
+};
+const eraseHunterForm = () => {
+	for (const field of ['alias', 'description', 'avatar', 'video']) $(`#h_${field}_X`).value = '';
 };
 
 // ---------- SUPERVILLAINS ----------
@@ -345,6 +380,69 @@ const removeMisdeed = async (id) => {
 	} catch (err) {
 		console.error('Failed to delete the misdeed:', err);
 		alert('Impossibile eliminare la malefatta.\n' + err.message);
+	}
+};
+
+// ---------- BOUNTY HUNTERS ----------
+
+// CREATE: add a new bounty hunter
+const addHunter = async () => {
+	const hunter = {
+		alias: $('#h_alias_X').value.trim(),
+		description: $('#h_description_X').value.trim(),
+		avatar: $('#h_avatar_X').value.trim(),
+		video: $('#h_video_X').value.trim()
+	};
+	try {
+		await requestJson(API_HUNTERS, jsonOptions('POST', hunter));
+		eraseHunterForm();
+		await refresh();
+	} catch (err) {
+		console.error('Failed to create the bounty hunter:', err);
+		alert('Impossibile aggiungere il cacciatore.\n' + err.message);
+	}
+};
+
+// UI: switch a bounty hunter card into inline edit mode
+const editHunter = (id) => {
+	const h = findById(huntersLst, id);
+	$(`#h_body_${id}`).innerHTML = `
+		<input id="edit_h_alias_${id}" type="text" class="form-control form-control-lg" placeholder="Nome" value="${escapeHtml(h.alias)}" />
+		<input id="edit_h_description_${id}" type="text" class="form-control" placeholder="Descrizione" value="${escapeHtml(h.description ?? '')}" />
+		<input id="edit_h_avatar_${id}" type="text" class="form-control" placeholder="File avatar" value="${escapeHtml(h.avatar ?? '')}" />
+		<input id="edit_h_video_${id}" type="text" class="form-control" placeholder="File video" value="${escapeHtml(h.video ?? '')}" />
+		<div class="btn-group mt-auto" role="group">
+			<button class="btn btn-outline-success" onclick="modifyHunter(${id})">✅ Salva</button>
+			<button class="btn btn-outline-secondary" onclick="refresh()">✖️ Annulla</button>
+		</div>
+	`;
+};
+
+// UPDATE: save the inline edit of a bounty hunter (PATCH)
+const modifyHunter = async (id) => {
+	const changes = {
+		alias: $(`#edit_h_alias_${id}`).value.trim(),
+		description: $(`#edit_h_description_${id}`).value.trim(),
+		avatar: $(`#edit_h_avatar_${id}`).value.trim(),
+		video: $(`#edit_h_video_${id}`).value.trim()
+	};
+	try {
+		await requestJson(`${API_HUNTERS}/${id}`, jsonOptions('PATCH', changes));
+		await refresh();
+	} catch (err) {
+		console.error('Failed to update the bounty hunter:', err);
+		alert('Impossibile modificare il cacciatore.\n' + err.message);
+	}
+};
+
+// DELETE: remove a bounty hunter
+const removeHunter = async (id) => {
+	try {
+		await requestJson(`${API_HUNTERS}/${id}`, { method: 'DELETE' });
+		await refresh();
+	} catch (err) {
+		console.error('Failed to delete the bounty hunter:', err);
+		alert('Impossibile eliminare il cacciatore.\n' + err.message);
 	}
 };
 

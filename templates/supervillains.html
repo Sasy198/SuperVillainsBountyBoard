@@ -27,7 +27,7 @@
 			<span class="stat-label">Taglie totali 💰</span>
 		</div>
 		<div class="stat">
-			<span class="stat-value">{{ hunters | length }}</span>
+			<span class="stat-value" id="stat_hunters">{{ hunters | length }}</span>
 			<span class="stat-label">Cacciatori di taglie</span>
 		</div>
 	</div>
@@ -96,23 +96,46 @@
 	{% endfor %}
 </div>
 
-{# BOUNTY HUNTERS: only shown for now (API and CRUD come with Phase 5) #}
+{# BOUNTY HUNTERS: initial state rendered by Jinja2, then app.js redraws the cards with fetch() #}
 <h2 class="section-title">💰 Cacciatori di taglie</h2>
-<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4 mb-5">
+
+{# Quick-insert form for a new bounty hunter #}
+<div class="new-villain new-hunter mb-4">
+	<div class="row g-2 align-items-end">
+		<div class="col-md-3"><input type="text" id="h_alias_X" class="form-control" placeholder="Nome" aria-label="nome" /></div>
+		<div class="col-md-4"><input type="text" id="h_description_X" class="form-control" placeholder="Descrizione" aria-label="descrizione" /></div>
+		<div class="col-md-2"><input type="text" id="h_avatar_X" class="form-control" placeholder="File avatar" aria-label="file avatar" /></div>
+		<div class="col-md-2"><input type="text" id="h_video_X" class="form-control" placeholder="File video" aria-label="file video" /></div>
+		<div class="col-md-1">
+			<div class="btn-group w-100" role="group">
+				<button class="btn btn-outline-secondary" onclick="eraseHunterForm()" title="Svuota">🧹</button>
+				<button class="btn btn-info" onclick="addHunter()" title="Aggiungi">➕</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4 mb-5" id="huntersLst">
 	{% for h in hunters %}
-	<div class="col">
+	<div class="col" id="hunter_{{ h.id }}">
 		<article class="char-card hunter">
 			<div class="char-media">
 				{% if h.video %}
 				<video class="clip" src="./static/video/{{ h.video | urlencode }}" {% if h.avatar %}poster="./static/img/avatars/{{ h.avatar | urlencode }}"{% endif %} controls preload="metadata" playsinline></video>
+				{% elif h.avatar %}
+				<img class="clip" src="./static/img/avatars/{{ h.avatar | urlencode }}" alt="{{ h.alias }}" onerror="this.replaceWith('🤠')" />
 				{% else %}
 				<div class="clip-empty">🤠</div>
 				{% endif %}
 				<span class="stamp">Cacciatore</span>
 			</div>
-			<div class="char-body">
+			<div class="char-body" id="h_body_{{ h.id }}">
 				<h3 class="char-alias">{{ h.alias }}</h3>
 				{% if h.description %}<p class="char-description">{{ h.description }}</p>{% endif %}
+				<div class="btn-group mt-auto" role="group">
+					<button class="btn btn-outline-info" onclick="editHunter({{ h.id }})">✏️ Modifica</button>
+					<button class="btn btn-outline-danger" onclick="removeHunter({{ h.id }})">🗑️ Elimina</button>
+				</div>
 			</div>
 		</article>
 	</div>
