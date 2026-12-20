@@ -62,10 +62,12 @@ IDs are progressive integers and are never reused (counters in `next_ids`).
 | Method | Endpoint | Description | Success | Errors |
 |:--|:--|:--|:--|:--|
 | GET | `/api/supervillains` | list of supervillains with their total bounty | 200 | |
+| GET | `/api/supervillains/{villain_id}` | one supervillain with its total bounty | 200 | 404, 422 |
 | POST | `/api/supervillains` | create a supervillain | 201 | 422 |
 | PATCH | `/api/supervillains/{villain_id}` | change only the fields sent | 200 | 404, 422 |
 | DELETE | `/api/supervillains/{villain_id}` | delete a supervillain | 204 | 404, 409 (it still has misdeeds) |
 | GET | `/api/misdeeds` | list of misdeeds | 200 | |
+| GET | `/api/misdeeds/{misdeed_id}` | one misdeed | 200 | 404, 422 |
 | POST | `/api/misdeeds` | create a misdeed | 201 | 422 (also when `villain_id` does not exist) |
 | PUT | `/api/misdeeds/{misdeed_id}` | replace all the fields of a misdeed | 200 | 404, 422 |
 | DELETE | `/api/misdeeds/{misdeed_id}` | delete a misdeed | 204 | 404 |
@@ -73,7 +75,7 @@ IDs are progressive integers and are never reused (counters in `next_ids`).
 
 HTML pages: `GET /` redirects to `GET /supervillains`. The interactive API documentation (Swagger UI) is at `/docs`.
 
-## Setup (Windows, CMD)
+## Setup (first time only, Windows CMD)
 
 ```text
 git clone https://github.com/Sasy198/SuperVillainsBountyBoard.git
@@ -81,10 +83,28 @@ cd SuperVillainsBountyBoard
 python -m venv venv
 venv\Scripts\activate.bat
 pip install -r requirements.txt
-python main.py
 ```
 
-Then open <http://127.0.0.1:8000> for the board and <http://127.0.0.1:8000/docs> for Swagger UI.
+## How to run the app
+
+1. Open the project folder, click the address bar of the File Explorer, type `cmd` and press Enter: a Command Prompt opens inside the folder.
+2. Activate the virtual environment:
+
+	```text
+	venv\Scripts\activate.bat
+	```
+
+3. Start the server:
+
+	```text
+	python main.py
+	```
+
+	The server is ready when the terminal shows `Application startup complete`.
+4. Open <http://127.0.0.1:8000> in the browser for the board, or <http://127.0.0.1:8000/docs> for Swagger UI.
+5. To stop the server, go back to the Command Prompt and press **Ctrl+C**.
+
+The IDs needed by the routes with `{villain_id}` and `{misdeed_id}` are shown on every card and in the misdeeds table, and they are also returned by `GET /api/supervillains` and `GET /api/misdeeds`.
 
 ## JSON example
 

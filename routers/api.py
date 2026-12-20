@@ -22,6 +22,14 @@ async def show_villains():
 	return storage.get_villains()
 
 '''
+# [READ] :: GET Method - one supervillain with its total bounty (404 if the id does not exist)
+GET http://127.0.0.1:8000/api/supervillains/1 -> JSON Data
+'''
+@router.get('/supervillains/{villain_id}', tags = ['supervillains'], response_model = VillainOut)
+async def show_villain(villain_id:VillainId):
+	return storage.get_villain(villain_id)
+
+'''
 # [CREATE] :: POST Method - add a new supervillain (201 Created)
 POST http://127.0.0.1:8000/api/supervillains -> JSON Data
 '''
@@ -54,6 +62,14 @@ GET http://127.0.0.1:8000/api/misdeeds -> JSON Data
 @router.get('/misdeeds', tags = ['misdeeds'], response_model = list[MisdeedOut])
 async def show_misdeeds():
 	return storage.get_misdeeds()
+
+'''
+# [READ] :: GET Method - one misdeed (404 if the id does not exist)
+GET http://127.0.0.1:8000/api/misdeeds/1 -> JSON Data
+'''
+@router.get('/misdeeds/{misdeed_id}', tags = ['misdeeds'], response_model = MisdeedOut)
+async def show_misdeed(misdeed_id:MisdeedId):
+	return storage.get_misdeed(misdeed_id)
 
 '''
 # [CREATE] :: POST Method - add a new misdeed (201 Created, 422 if villain_id does not exist)

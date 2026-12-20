@@ -59,6 +59,14 @@ def get_villains():
 		result.append(with_total(data, villain))
 	return result
 
+# READ: one villain with its total bounty (404 if missing)
+def get_villain(villain_id):
+	data = load_data()
+	villain = find_by_id(data['supervillains'], villain_id)
+	if villain is None:
+		raise HTTPException(status_code = 404, detail = 'Criminale non trovato')
+	return with_total(data, villain)
+
 # CREATE: add a villain and return it
 def create_villain(fields):
 	data = load_data()
@@ -100,6 +108,13 @@ def delete_villain(villain_id):
 # READ: all misdeeds
 def get_misdeeds():
 	return load_data()['misdeeds']
+
+# READ: one misdeed (404 if missing)
+def get_misdeed(misdeed_id):
+	misdeed = find_by_id(load_data()['misdeeds'], misdeed_id)
+	if misdeed is None:
+		raise HTTPException(status_code = 404, detail = 'Malefatta non trovata')
+	return misdeed
 
 # CREATE: add a misdeed (422 if villain_id does not exist)
 def create_misdeed(fields):
