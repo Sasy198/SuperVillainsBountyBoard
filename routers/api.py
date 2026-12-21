@@ -96,7 +96,7 @@ async def delete_misdeed(misdeed_id:int, user = Depends(get_current_user)):
 # ---------- BOUNTY HUNTERS ----------
 
 '''
-# [READ] :: GET Method - all bounty hunters
+# [READ] :: GET Method - all bounty hunters, each with the bounties earned
 GET http://127.0.0.1:8000/api/bounty_hunters -> JSON Data
 '''
 @router.get('/bounty_hunters', tags = ['bounty_hunters'], response_model = list[HunterOut])
@@ -128,7 +128,7 @@ async def modify_hunter(h:HunterUpdate, hunter_id:int, user = Depends(get_curren
 	return storage.update_hunter(hunter_id, h.model_dump(exclude_none = True))
 
 '''
-# [DELETE] :: DELETE Method - remove a bounty hunter (204 No Content)
+# [DELETE] :: DELETE Method - remove a bounty hunter (204 No Content, 409 if it captured a villain)
 DELETE http://127.0.0.1:8000/api/bounty_hunters/1 -> no content
 '''
 @router.delete('/bounty_hunters/{hunter_id}', tags = ['bounty_hunters'], status_code = 204)

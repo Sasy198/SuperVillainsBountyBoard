@@ -19,6 +19,7 @@ class VillainCreate(BaseModel):
 	alias:str			=	Field(min_length = 1, max_length = 50)
 	bounty:int			=	Field(ge = 0)
 	capture_status:CaptureStatus	=	'at_large'
+	hunter_id:Optional[int]		=	None
 	avatar:Optional[str]		=	None
 	video:Optional[str]		=	None
 
@@ -32,6 +33,7 @@ class VillainUpdate(BaseModel):
 	alias:Optional[str]			=	Field(default = None, min_length = 1, max_length = 50)
 	bounty:Optional[int]			=	Field(default = None, ge = 0)
 	capture_status:Optional[CaptureStatus]	=	None
+	hunter_id:Optional[int]			=	None
 	avatar:Optional[str]			=	None
 	video:Optional[str]			=	None
 
@@ -46,6 +48,7 @@ class VillainOut(BaseModel):
 	alias:str
 	bounty:int
 	capture_status:CaptureStatus
+	hunter_id:Optional[int] = None
 	avatar:Optional[str] = None
 	video:Optional[str] = None
 	total_bounty:int
@@ -94,13 +97,14 @@ class HunterUpdate(BaseModel):
 	def check_alias(cls, v):
 		return not_blank(v)
 
-# Response of the bounty hunter routes
+# Response of the bounty hunter routes (earned is calculated, never stored)
 class HunterOut(BaseModel):
 	id:int
 	alias:str
 	description:Optional[str] = None
 	avatar:Optional[str] = None
 	video:Optional[str] = None
+	earned:int
 
 # Body of POST /auth/register
 class UserCreate(BaseModel):

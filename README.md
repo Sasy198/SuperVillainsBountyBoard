@@ -57,9 +57,9 @@ SuperVillainsBountyBoard/
 
 | Entity | Fields | Notes |
 |:--|:--|:--|
-| `supervillains` | `id`, `alias`, `bounty`, `capture_status` (`at_large` / `captured`), `avatar`, `video` | `total_bounty` is calculated on every read, never stored. `avatar` and `video` are plain file names (`.mp4` / `.webm` for videos) |
+| `supervillains` | `id`, `alias`, `bounty`, `capture_status` (`at_large` / `captured`), `hunter_id`, `avatar`, `video` | `total_bounty` is calculated on every read, never stored. A captured supervillain must have the `hunter_id` of an existing bounty hunter; at large it is always `null`. `avatar` and `video` are plain file names (`.mp4` / `.webm` for videos) |
 | `misdeeds` | `id`, `villain_id`, `description`, `severity` (`low` / `medium` / `high`), `bounty_bonus` | `villain_id` must belong to an existing supervillain |
-| `bounty_hunters` | `id`, `alias`, `description`, `avatar`, `video` | third entity (bonus). `description`, `avatar` and `video` are optional |
+| `bounty_hunters` | `id`, `alias`, `description`, `avatar`, `video` | third entity (bonus), linked by `hunter_id`. `earned` (sum of the total bounties of the captured supervillains) is calculated on every read, never stored. `description`, `avatar` and `video` are optional |
 
 IDs are progressive integers and are never reused (counters in `next_ids`).
 
@@ -70,7 +70,7 @@ Structure of `supervillains_board.json` (one item for each entity):
 ```json
 {
 	"supervillains": [
-		{ "id": 1, "alias": "Lady Stellare", "bounty": 6000, "capture_status": "at_large", "avatar": "lady_stellare.jpg", "video": "lady_stellare.mp4" }
+		{ "id": 1, "alias": "Lady Stellare", "bounty": 6000, "capture_status": "at_large", "hunter_id": null, "avatar": "lady_stellare.jpg", "video": "lady_stellare.mp4" }
 	],
 	"misdeeds": [
 		{ "id": 1, "villain_id": 1, "description": "Ha detto «stellare» 47 volte in un minuto", "severity": "low", "bounty_bonus": 500 }
@@ -92,7 +92,7 @@ All the `GET` routes are public. Every route that changes data (🔒) needs the 
 | POST | `/auth/login` | log in (form data: `username`, `password`), returns `access_token` | 200 | 401 |
 | GET | `/api/supervillains` | list of supervillains with their total bounty | 200 | |
 | GET | `/api/supervillains/{villain_id}` | one supervillain with its total bounty | 200 | 404, 422 |
-| POST 🔒 | `/api/supervillains` | create a supervillain | 201 | 422, 401 |
+| POST 🔒 | `/api/supervillains` | create a supervillain | 201 | 422 (also when it is captured without an existing hunter), 401 |
 | PATCH 🔒 | `/api/supervillains/{villain_id}` | change only the fields sent | 200 | 404, 422, 401 |
 | DELETE 🔒 | `/api/supervillains/{villain_id}` | delete a supervillain | 204 | 404, 409 (it still has misdeeds), 401 |
 | GET | `/api/misdeeds` | list of misdeeds | 200 | |
@@ -100,11 +100,11 @@ All the `GET` routes are public. Every route that changes data (🔒) needs the 
 | POST 🔒 | `/api/misdeeds` | create a misdeed | 201 | 422 (also when `villain_id` does not exist), 401 |
 | PUT 🔒 | `/api/misdeeds/{misdeed_id}` | replace all the fields of a misdeed | 200 | 404, 422, 401 |
 | DELETE 🔒 | `/api/misdeeds/{misdeed_id}` | delete a misdeed | 204 | 404, 401 |
-| GET | `/api/bounty_hunters` | list of bounty hunters | 200 | |
-| GET | `/api/bounty_hunters/{hunter_id}` | one bounty hunter | 200 | 404, 422 |
+| GET | `/api/bounty_hunters` | list of bounty hunters with the bounties earned | 200 | |
+| GET | `/api/bounty_hunters/{hunter_id}` | one bounty hunter with the bounties earned | 200 | 404, 422 |
 | POST 🔒 | `/api/bounty_hunters` | create a bounty hunter | 201 | 422, 401 |
 | PATCH 🔒 | `/api/bounty_hunters/{hunter_id}` | change only the fields sent | 200 | 404, 422, 401 |
-| DELETE 🔒 | `/api/bounty_hunters/{hunter_id}` | delete a bounty hunter | 204 | 404, 401 |
+| DELETE 🔒 | `/api/bounty_hunters/{hunter_id}` | delete a bounty hunter | 204 | 404, 409 (it captured a supervillain), 401 |
 | POST 🔒 | `/api/presets/load` | replace **all** data with the predefined characters | 200 | 401 |
 
 HTML pages: `GET /` redirects to `GET /supervillains`. The interactive API documentation (Swagger UI) is at `/docs`: click **Authorize** 🔒 and log in to try the protected routes.
@@ -190,6 +190,7 @@ Response `201 Created`:
 	"alias": "Lady Stellare",
 	"bounty": 6000,
 	"capture_status": "at_large",
+	"hunter_id": null,
 	"avatar": "lady_stellare.jpg",
 	"video": "lady_stellare.mp4",
 	"total_bounty": 6000
@@ -204,6 +205,15 @@ Response `201 Created`:
 	"description": "Ha detto «stellare» 47 volte in un minuto",
 	"severity": "low",
 	"bounty_bonus": 500
+}
+```
+
+`PATCH /api/supervillains/1` (capture: the bounty goes to the hunter 4)
+
+```json
+{
+	"capture_status": "captured",
+	"hunter_id": 4
 }
 ```
 

@@ -51,6 +51,23 @@ def with_total(data, villain):
 	result['total_bounty'] = total
 	return result
 
+# Return a copy of the hunter with the calculated earned: the total bounties of the villains it captured
+def with_earned(data, hunter):
+	earned = 0
+	for villain in data['supervillains']:
+		if villain['hunter_id'] == hunter['id']:
+			earned += with_total(data, villain)['total_bounty']
+	result = dict(hunter)
+	result['earned'] = earned
+	return result
+
+# A villain at large has no hunter, a captured one must have an existing hunter (422)
+def check_hunter(data, villain):
+	if villain['capture_status'] == 'at_large':
+		villain['hunter_id'] = None
+	elif find_by_id(data['bounty_hunters'], villain['hunter_id']) is None:
+		raise HTTPException(status_code = 422, detail = 'Un criminale catturato deve avere un cacciatore esistente')
+
 # Refuse a villain_id that does not exist (422)
 def check_villain_exists(data, villain_id):
 	if find_by_id(data['supervillains'], villain_id) is None:
@@ -77,6 +94,7 @@ def create_villain(fields):
 	data = load_data()
 	villain = {'id': next_id(data, 'supervillains')}
 	villain.update(fields)
+	check_hunter(data, villain)
 	data['supervillains'].append(villain)
 	save_data(data)
 	return with_total(data, villain)
@@ -88,6 +106,7 @@ def update_villain(villain_id, changes):
 	if not changes:
 		raise HTTPException(status_code = 422, detail = 'Nessun campo da modificare')
 	villain.update(changes)
+	check_hunter(data, villain)
 	save_data(data)
 	return with_total(data, villain)
 
@@ -142,13 +161,19 @@ def delete_misdeed(misdeed_id):
 
 # ---------- BOUNTY HUNTERS ----------
 
-# READ: all bounty hunters
+# READ: all bounty hunters, each with the bounties earned
 def get_hunters():
-	return load_data()['bounty_hunters']
+	data = load_data()
+	result = []
+	for hunter in data['bounty_hunters']:
+		result.append(with_earned(data, hunter))
+	return result
 
-# READ: one bounty hunter (404 if missing)
+# READ: one bounty hunter with the bounties earned (404 if missing)
 def get_hunter(hunter_id):
-	return find_or_404(load_data()['bounty_hunters'], hunter_id, 'Cacciatore non trovato')
+	data = load_data()
+	hunter = find_or_404(data['bounty_hunters'], hunter_id, 'Cacciatore non trovato')
+	return with_earned(data, hunter)
 
 # CREATE: add a bounty hunter and return it
 def create_hunter(fields):
@@ -157,7 +182,7 @@ def create_hunter(fields):
 	hunter.update(fields)
 	data['bounty_hunters'].append(hunter)
 	save_data(data)
-	return hunter
+	return with_earned(data, hunter)
 
 # UPDATE: change only the given fields (404 if missing, 422 if nothing to change)
 def update_hunter(hunter_id, changes):
@@ -167,12 +192,15 @@ def update_hunter(hunter_id, changes):
 		raise HTTPException(status_code = 422, detail = 'Nessun campo da modificare')
 	hunter.update(changes)
 	save_data(data)
-	return hunter
+	return with_earned(data, hunter)
 
-# DELETE: remove a bounty hunter (404 if missing)
+# DELETE: refuse (409) if the hunter captured a villain
 def delete_hunter(hunter_id):
 	data = load_data()
 	hunter = find_or_404(data['bounty_hunters'], hunter_id, 'Cacciatore non trovato')
+	for villain in data['supervillains']:
+		if villain['hunter_id'] == hunter_id:
+			raise HTTPException(status_code = 409, detail = f'Il cacciatore ha catturato {villain["alias"]}: non si può eliminare')
 	data['bounty_hunters'].remove(hunter)
 	save_data(data)
 

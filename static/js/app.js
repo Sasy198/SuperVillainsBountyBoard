@@ -97,6 +97,15 @@ const villainOptionsHtml = (selectedId = 0) => {
 	return options;
 };
 
+// Build the <option> tags with the bounty hunters (the selected one is an id)
+const hunterOptionsHtml = (selectedId = 0) => {
+	let options = '<option value="">(preso da...)</option>';
+	for (const h of huntersLst) {
+		options += `<option value="${h.id}" ${h.id === selectedId ? 'selected' : ''}>${escapeHtml(h.alias)}</option>`;
+	}
+	return options;
+};
+
 // Return the alias of a villain from its id
 const villainAlias = (id) => {
 	const v = findById(villainsLst, id);
@@ -132,6 +141,21 @@ const villainMisdeedsHtml = (id) => {
 	return items;
 };
 
+// UI: who captured the villain (nothing if it is still at large)
+const capturedByHtml = (v) => {
+	const h = findById(huntersLst, v.hunter_id);
+	return h ? `<p class="char-description">Preso da ${escapeHtml(h.alias)}</p>` : '';
+};
+
+// UI: list of the villains captured by a hunter, shown in its card
+const capturedVillainsHtml = (id) => {
+	let items = '';
+	for (const v of villainsLst) {
+		if (v.hunter_id === id) items += `<li>${escapeHtml(v.alias)}</li>`;
+	}
+	return items;
+};
+
 // UI: content of a card body (alias, bounty, status, misdeeds, buttons)
 const villainBodyHtml = (v) => `
 	<h3 class="char-alias">${escapeHtml(v.alias)}</h3>
@@ -141,6 +165,7 @@ const villainBodyHtml = (v) => `
 		<span class="bounty-base">di base ${formatNumber(v.bounty)}</span>
 	</div>
 	${badgeHtml(STATUS_CLASS, v.capture_status)}
+	${capturedByHtml(v)}
 	<ul class="char-misdeeds">${villainMisdeedsHtml(v.id)}</ul>
 	<div class="btn-group mt-auto auth-only" role="group">
 		<button class="btn btn-outline-warning" onclick="editVillain(${v.id})">✏️ Modifica</button>
@@ -165,6 +190,11 @@ const villainCard = (v) => `
 const hunterBodyHtml = (h) => `
 	<h3 class="char-alias">${escapeHtml(h.alias)}</h3>
 	${h.description ? `<p class="char-description">${escapeHtml(h.description)}</p>` : ''}
+	<div class="bounty-box">
+		<span class="bounty-label">Taglie incassate</span>
+		<span class="bounty-total">${formatNumber(h.earned)} 💰</span>
+	</div>
+	<ul class="char-misdeeds">${capturedVillainsHtml(h.id)}</ul>
 	<div class="btn-group mt-auto auth-only" role="group">
 		<button class="btn btn-outline-info" onclick="editHunter(${h.id})">✏️ Modifica</button>
 		<button class="btn btn-outline-danger" onclick="removeHunter(${h.id})">🗑️ Elimina</button>
@@ -230,6 +260,7 @@ const showTables = () => {
 
 	const selectedId = Number.parseInt($('#m_villain_X').value, 10);
 	$('#m_villain_X').innerHTML = villainOptionsHtml(selectedId);
+	$('#hunter_X').innerHTML = hunterOptionsHtml(Number.parseInt($('#hunter_X').value, 10));
 	showStats();
 };
 
@@ -261,7 +292,7 @@ const sendChange = async (url, options, errorText) => {
 
 // UI: reset the quick-insert rows
 const eraseVillainForm = () => {
-	for (const field of ['avatar', 'video', 'alias', 'bounty']) $(`#${field}_X`).value = '';
+	for (const field of ['avatar', 'video', 'alias', 'bounty', 'hunter']) $(`#${field}_X`).value = '';
 	$('#status_X').value = 'at_large';
 };
 const eraseMisdeedForm = () => {
@@ -280,6 +311,7 @@ const addVillain = async () => {
 		alias: $('#alias_X').value.trim(),
 		bounty: Number.parseInt($('#bounty_X').value, 10),
 		capture_status: $('#status_X').value,
+		hunter_id: Number.parseInt($('#hunter_X').value, 10),
 		avatar: $('#avatar_X').value.trim(),
 		video: $('#video_X').value.trim()
 	};
@@ -293,6 +325,7 @@ const editVillain = (id) => {
 		<input id="edit_alias_${id}" type="text" class="form-control form-control-lg" placeholder="Nome" value="${escapeHtml(v.alias)}" />
 		<input id="edit_bounty_${id}" type="number" min="0" class="form-control" placeholder="Taglia" value="${v.bounty}" />
 		<select id="edit_status_${id}" class="form-select">${optionsHtml(STATUSES, v.capture_status)}</select>
+		<select id="edit_hunter_${id}" class="form-select">${hunterOptionsHtml(v.hunter_id)}</select>
 		<input id="edit_avatar_${id}" type="text" class="form-control" placeholder="File avatar" value="${escapeHtml(v.avatar ?? '')}" />
 		<input id="edit_video_${id}" type="text" class="form-control" placeholder="File video" value="${escapeHtml(v.video ?? '')}" />
 		<div class="btn-group mt-auto" role="group">
@@ -308,6 +341,7 @@ const modifyVillain = async (id) => {
 		alias: $(`#edit_alias_${id}`).value.trim(),
 		bounty: Number.parseInt($(`#edit_bounty_${id}`).value, 10),
 		capture_status: $(`#edit_status_${id}`).value,
+		hunter_id: Number.parseInt($(`#edit_hunter_${id}`).value, 10),
 		avatar: $(`#edit_avatar_${id}`).value.trim(),
 		video: $(`#edit_video_${id}`).value.trim()
 	};

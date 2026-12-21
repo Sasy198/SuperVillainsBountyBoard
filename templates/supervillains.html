@@ -52,16 +52,24 @@
 {# Quick-insert form for a new supervillain #}
 <div class="new-villain auth-only mb-4">
 	<div class="row g-2 align-items-end">
-		<div class="col-md-2"><input type="text" id="alias_X" class="form-control" placeholder="Nome" aria-label="nome" /></div>
-		<div class="col-md-2"><input type="number" id="bounty_X" class="form-control" placeholder="Taglia" min="0" aria-label="taglia di base" /></div>
-		<div class="col-md-2">
+		<div class="col-md-3"><input type="text" id="alias_X" class="form-control" placeholder="Nome" aria-label="nome" /></div>
+		<div class="col-md-3"><input type="number" id="bounty_X" class="form-control" placeholder="Taglia" min="0" aria-label="taglia di base" /></div>
+		<div class="col-md-3">
 			<select id="status_X" class="form-select" aria-label="stato">
 				<option value="at_large">latitante</option>
 				<option value="captured">catturato</option>
 			</select>
 		</div>
-		<div class="col-md-2"><input type="text" id="avatar_X" class="form-control" placeholder="File avatar" aria-label="file avatar" /></div>
-		<div class="col-md-2"><input type="text" id="video_X" class="form-control" placeholder="File video" aria-label="file video" /></div>
+		<div class="col-md-3">
+			<select id="hunter_X" class="form-select" aria-label="cacciatore">
+				<option value="">(preso da...)</option>
+				{% for h in hunters %}
+				<option value="{{ h.id }}">{{ h.alias }}</option>
+				{% endfor %}
+			</select>
+		</div>
+		<div class="col-md-5"><input type="text" id="avatar_X" class="form-control" placeholder="File avatar" aria-label="file avatar" /></div>
+		<div class="col-md-5"><input type="text" id="video_X" class="form-control" placeholder="File video" aria-label="file video" /></div>
 		<div class="col-md-2">
 			<div class="btn-group w-100" role="group">
 				<button class="btn btn-outline-secondary" onclick="eraseVillainForm()" title="Svuota">🧹</button>
@@ -93,6 +101,9 @@
 					<span class="bounty-base">di base {{ '{:,}'.format(v.bounty) | replace(',', '.') }}</span>
 				</div>
 				<span class="badge {{ status_class[v.capture_status] }}">{{ labels[v.capture_status] }}</span>
+				{% for h in hunters if h.id == v.hunter_id %}
+				<p class="char-description">Preso da {{ h.alias }}</p>
+				{% endfor %}
 				<ul class="char-misdeeds">
 					{% for m in misdeeds if m.villain_id == v.id %}
 					<li>{{ m.description }}</li>
@@ -144,6 +155,15 @@
 			<div class="char-body" id="h_body_{{ h.id }}">
 				<h3 class="char-alias">{{ h.alias }}</h3>
 				{% if h.description %}<p class="char-description">{{ h.description }}</p>{% endif %}
+				<div class="bounty-box">
+					<span class="bounty-label">Taglie incassate</span>
+					<span class="bounty-total">{{ '{:,}'.format(h.earned) | replace(',', '.') }} 💰</span>
+				</div>
+				<ul class="char-misdeeds">
+					{% for v in villains if v.hunter_id == h.id %}
+					<li>{{ v.alias }}</li>
+					{% endfor %}
+				</ul>
 				<div class="btn-group mt-auto auth-only" role="group">
 					<button class="btn btn-outline-info" onclick="editHunter({{ h.id }})">✏️ Modifica</button>
 					<button class="btn btn-outline-danger" onclick="removeHunter({{ h.id }})">🗑️ Elimina</button>

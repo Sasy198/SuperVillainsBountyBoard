@@ -10,6 +10,7 @@
 			"alias": "Lady Stellare",
 			"bounty": 6000,
 			"capture_status": "at_large",
+			"hunter_id": null,
 			"avatar": "lady_stellare.jpg",
 			"video": "lady_stellare.mp4"
 		},
@@ -18,6 +19,7 @@
 			"alias": "La Duchessa del Dramma",
 			"bounty": 4500,
 			"capture_status": "at_large",
+			"hunter_id": null,
 			"avatar": "duchessa_dramma.jpg",
 			"video": "duchessa_dramma.mp4"
 		},
@@ -26,6 +28,7 @@
 			"alias": "La Diva del Drama Napoletano",
 			"bounty": 3000,
 			"capture_status": "captured",
+			"hunter_id": 1,
 			"avatar": "diva_drama_napoletano.jpg",
 			"video": "diva_drama_napoletano.mp4"
 		},
@@ -34,6 +37,7 @@
 			"alias": "La Venditrice di Banane all'Ingrosso",
 			"bounty": 2500,
 			"capture_status": "at_large",
+			"hunter_id": null,
 			"avatar": "venditrice_banane.jpg",
 			"video": "venditrice_banane.mp4"
 		},
@@ -42,6 +46,7 @@
 			"alias": "La Regina dello Zuppone",
 			"bounty": 3500,
 			"capture_status": "at_large",
+			"hunter_id": null,
 			"avatar": "regina_zuppone.jpg",
 			"video": "regina_zuppone.mp4"
 		},
@@ -50,6 +55,7 @@
 			"alias": "La Sovrana dei Talk Show",
 			"bounty": 5000,
 			"capture_status": "captured",
+			"hunter_id": 2,
 			"avatar": "sovrana_talk_show.jpg",
 			"video": "sovrana_talk_show.mp4"
 		},
@@ -58,6 +64,7 @@
 			"alias": "L'Ipnotizzatore dell'Arte",
 			"bounty": 7000,
 			"capture_status": "at_large",
+			"hunter_id": null,
 			"avatar": "ipnotizzatore_arte.jpg",
 			"video": "ipnotizzatore_arte.mp4"
 		},
@@ -66,6 +73,7 @@
 			"alias": "La Regina degli Artigli",
 			"bounty": 5500,
 			"capture_status": "at_large",
+			"hunter_id": null,
 			"avatar": "regina_artigli.jpg",
 			"video": "regina_artigli.mp4"
 		},
@@ -74,6 +82,7 @@
 			"alias": "L'Urlatrice",
 			"bounty": 6500,
 			"capture_status": "at_large",
+			"hunter_id": null,
 			"avatar": "urlatrice.jpg",
 			"video": "urlatrice.mp4"
 		},
@@ -82,6 +91,7 @@
 			"alias": "La Regina delle Televendite",
 			"bounty": 8000,
 			"capture_status": "at_large",
+			"hunter_id": null,
 			"avatar": "regina_televendite.jpg",
 			"video": "regina_televendite.mp4"
 		}
