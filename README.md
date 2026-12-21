@@ -65,6 +65,23 @@ IDs are progressive integers and are never reused (counters in `next_ids`).
 
 Users are saved in `users.json` (`id`, `username`, `secret` = Argon2 hash of the password, never the password itself), separated from the characters so that loading the presets does not delete the accounts.
 
+Structure of `supervillains_board.json` (one item for each entity):
+
+```json
+{
+	"supervillains": [
+		{ "id": 1, "alias": "Lady Stellare", "bounty": 6000, "capture_status": "at_large", "avatar": "lady_stellare.jpg", "video": "lady_stellare.mp4" }
+	],
+	"misdeeds": [
+		{ "id": 1, "villain_id": 1, "description": "Ha detto «stellare» 47 volte in un minuto", "severity": "low", "bounty_bonus": 500 }
+	],
+	"bounty_hunters": [
+		{ "id": 1, "alias": "Lo Sceriffo della Diretta", "description": "Filma e denuncia ogni malefatta in tempo reale", "avatar": "sceriffo_diretta.jpg", "video": "sceriffo_diretta.mp4" }
+	],
+	"next_ids": { "supervillains": 11, "misdeeds": 14, "bounty_hunters": 5 }
+}
+```
+
 ## API endpoints
 
 All the `GET` routes are public. Every route that changes data (🔒) needs the header `Authorization: Bearer <token>`, otherwise it answers **401**.
@@ -105,6 +122,8 @@ copy .env.example .env
 
 Then open `.env` and replace the value of `JWT_SECRET_KEY` with a long random string (for example the output of `python -c "import secrets; print(secrets.token_hex(32))"`).
 
+The clips and the avatars are not in this repository (size and rights): without them the app works, but the cards have no video. Copy the files into `static/video/` and `static/img/avatars/` to see them.
+
 ## How to run the app
 
 1. Open the project folder, click the address bar of the File Explorer, type `cmd` and press Enter: a Command Prompt opens inside the folder.
@@ -119,6 +138,8 @@ Then open `.env` and replace the value of `JWT_SECRET_KEY` with a long random st
 	```text
 	python main.py
 	```
+
+	The same thing with the uvicorn command: `uvicorn main:app --reload`.
 
 	The server is ready when the terminal shows `Application startup complete`.
 4. Open <http://127.0.0.1:8000> in the browser for the board, or <http://127.0.0.1:8000/docs> for Swagger UI. To change the data, write a username and a password at the top of the page and click **Registrati** (first time) or **Accedi**.

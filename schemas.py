@@ -1,9 +1,18 @@
 from typing import Literal, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 # Allowed values for the two "choice" fields
 CaptureStatus = Literal['at_large', 'captured']
 Severity = Literal['low', 'medium', 'high']
+
+# Custom rule: remove the outer spaces and refuse a text made only of spaces
+def not_blank(v):
+	if v is None:
+		return None
+	v = v.strip()
+	if v == '':
+		raise ValueError('non può essere vuoto')
+	return v
 
 # Body of POST /api/supervillains (avatar and video are file names in static/img/avatars/ and static/video/)
 class VillainCreate(BaseModel):
@@ -13,6 +22,11 @@ class VillainCreate(BaseModel):
 	avatar:Optional[str]		=	None
 	video:Optional[str]		=	None
 
+	@field_validator('alias')
+	@classmethod
+	def check_alias(cls, v):
+		return not_blank(v)
+
 # Body of PATCH /api/supervillains/{villain_id}: every field is optional
 class VillainUpdate(BaseModel):
 	alias:Optional[str]			=	Field(default = None, min_length = 1, max_length = 50)
@@ -20,6 +34,11 @@ class VillainUpdate(BaseModel):
 	capture_status:Optional[CaptureStatus]	=	None
 	avatar:Optional[str]			=	None
 	video:Optional[str]			=	None
+
+	@field_validator('alias')
+	@classmethod
+	def check_alias(cls, v):
+		return not_blank(v)
 
 # Response of the villain routes (total_bounty is calculated, never stored)
 class VillainOut(BaseModel):
@@ -38,6 +57,11 @@ class MisdeedCreate(BaseModel):
 	severity:Severity
 	bounty_bonus:int	=	Field(ge = 0)
 
+	@field_validator('description')
+	@classmethod
+	def check_description(cls, v):
+		return not_blank(v)
+
 # Response of the misdeed routes
 class MisdeedOut(BaseModel):
 	id:int
@@ -53,12 +77,22 @@ class HunterCreate(BaseModel):
 	avatar:Optional[str]		=	None
 	video:Optional[str]		=	None
 
+	@field_validator('alias')
+	@classmethod
+	def check_alias(cls, v):
+		return not_blank(v)
+
 # Body of PATCH /api/bounty_hunters/{hunter_id}: every field is optional
 class HunterUpdate(BaseModel):
 	alias:Optional[str]		=	Field(default = None, min_length = 1, max_length = 50)
 	description:Optional[str]	=	None
 	avatar:Optional[str]		=	None
 	video:Optional[str]		=	None
+
+	@field_validator('alias')
+	@classmethod
+	def check_alias(cls, v):
+		return not_blank(v)
 
 # Response of the bounty hunter routes
 class HunterOut(BaseModel):
@@ -72,6 +106,11 @@ class HunterOut(BaseModel):
 class UserCreate(BaseModel):
 	username:str	=	Field(min_length = 3, max_length = 30)
 	password:str	=	Field(min_length = 4, max_length = 100)
+
+	@field_validator('username')
+	@classmethod
+	def check_username(cls, v):
+		return not_blank(v)
 
 # Response of POST /auth/register (the password fingerprint is never sent back)
 class UserOut(BaseModel):

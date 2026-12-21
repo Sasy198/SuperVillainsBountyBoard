@@ -52,7 +52,7 @@
 {# Quick-insert form for a new supervillain #}
 <div class="new-villain auth-only mb-4">
 	<div class="row g-2 align-items-end">
-		<div class="col-md-3"><input type="text" id="alias_X" class="form-control" placeholder="Nome" aria-label="nome" /></div>
+		<div class="col-md-2"><input type="text" id="alias_X" class="form-control" placeholder="Nome" aria-label="nome" /></div>
 		<div class="col-md-2"><input type="number" id="bounty_X" class="form-control" placeholder="Taglia" min="0" aria-label="taglia di base" /></div>
 		<div class="col-md-2">
 			<select id="status_X" class="form-select" aria-label="stato">
@@ -62,7 +62,7 @@
 		</div>
 		<div class="col-md-2"><input type="text" id="avatar_X" class="form-control" placeholder="File avatar" aria-label="file avatar" /></div>
 		<div class="col-md-2"><input type="text" id="video_X" class="form-control" placeholder="File video" aria-label="file video" /></div>
-		<div class="col-md-1">
+		<div class="col-md-2">
 			<div class="btn-group w-100" role="group">
 				<button class="btn btn-outline-secondary" onclick="eraseVillainForm()" title="Svuota">🧹</button>
 				<button class="btn btn-warning" onclick="addVillain()" title="Aggiungi">➕</button>
@@ -115,10 +115,10 @@
 <div class="new-villain new-hunter auth-only mb-4">
 	<div class="row g-2 align-items-end">
 		<div class="col-md-3"><input type="text" id="h_alias_X" class="form-control" placeholder="Nome" aria-label="nome" /></div>
-		<div class="col-md-4"><input type="text" id="h_description_X" class="form-control" placeholder="Descrizione" aria-label="descrizione" /></div>
+		<div class="col-md-3"><input type="text" id="h_description_X" class="form-control" placeholder="Descrizione" aria-label="descrizione" /></div>
 		<div class="col-md-2"><input type="text" id="h_avatar_X" class="form-control" placeholder="File avatar" aria-label="file avatar" /></div>
 		<div class="col-md-2"><input type="text" id="h_video_X" class="form-control" placeholder="File video" aria-label="file video" /></div>
-		<div class="col-md-1">
+		<div class="col-md-2">
 			<div class="btn-group w-100" role="group">
 				<button class="btn btn-outline-secondary" onclick="eraseHunterForm()" title="Svuota">🧹</button>
 				<button class="btn btn-info" onclick="addHunter()" title="Aggiungi">➕</button>
