@@ -2,16 +2,14 @@ import json
 import os
 from fastapi import HTTPException
 
-# Files live next to this module, whatever the current folder is
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_FILE = os.path.join(BASE_DIR, 'supervillains_board.json')
-PRESETS_FILE = os.path.join(BASE_DIR, 'supervillains_presets.json')
+DATA_FILE = 'supervillains_board.json'
+PRESETS_FILE = 'supervillains_presets.json'
 # Users are in their own file, so loading the presets does not delete the accounts
-USERS_FILE = os.path.join(BASE_DIR, 'users.json')
+USERS_FILE = 'users.json'
 
-# Read the whole JSON file and return it as a dict
-def load_data():
-	with open(DATA_FILE, 'r', encoding = 'utf-8') as f:
+# Read a whole JSON file and return it as a dict
+def load_data(file = DATA_FILE):
+	with open(file, 'r', encoding = 'utf-8') as f:
 		return json.load(f)
 
 # Write the dict safely: temp file first, then replace the original in one step
@@ -35,6 +33,13 @@ def find_by_id(items, item_id):
 		if item['id'] == item_id:
 			return item
 	return None
+
+# Return the item with the given id, or answer 404 with the given message
+def find_or_404(items, item_id, message):
+	item = find_by_id(items, item_id)
+	if item is None:
+		raise HTTPException(status_code = 404, detail = message)
+	return item
 
 # Return a copy of the villain with the calculated total_bounty
 def with_total(data, villain):
@@ -64,9 +69,7 @@ def get_villains():
 # READ: one villain with its total bounty (404 if missing)
 def get_villain(villain_id):
 	data = load_data()
-	villain = find_by_id(data['supervillains'], villain_id)
-	if villain is None:
-		raise HTTPException(status_code = 404, detail = 'Criminale non trovato')
+	villain = find_or_404(data['supervillains'], villain_id, 'Criminale non trovato')
 	return with_total(data, villain)
 
 # CREATE: add a villain and return it
@@ -81,9 +84,7 @@ def create_villain(fields):
 # UPDATE: change only the given fields (404 if missing, 422 if nothing to change)
 def update_villain(villain_id, changes):
 	data = load_data()
-	villain = find_by_id(data['supervillains'], villain_id)
-	if villain is None:
-		raise HTTPException(status_code = 404, detail = 'Criminale non trovato')
+	villain = find_or_404(data['supervillains'], villain_id, 'Criminale non trovato')
 	if not changes:
 		raise HTTPException(status_code = 422, detail = 'Nessun campo da modificare')
 	villain.update(changes)
@@ -93,9 +94,7 @@ def update_villain(villain_id, changes):
 # DELETE: refuse (409) if the villain still has misdeeds
 def delete_villain(villain_id):
 	data = load_data()
-	villain = find_by_id(data['supervillains'], villain_id)
-	if villain is None:
-		raise HTTPException(status_code = 404, detail = 'Criminale non trovato')
+	villain = find_or_404(data['supervillains'], villain_id, 'Criminale non trovato')
 	count = 0
 	for misdeed in data['misdeeds']:
 		if misdeed['villain_id'] == villain_id:
@@ -113,10 +112,7 @@ def get_misdeeds():
 
 # READ: one misdeed (404 if missing)
 def get_misdeed(misdeed_id):
-	misdeed = find_by_id(load_data()['misdeeds'], misdeed_id)
-	if misdeed is None:
-		raise HTTPException(status_code = 404, detail = 'Malefatta non trovata')
-	return misdeed
+	return find_or_404(load_data()['misdeeds'], misdeed_id, 'Malefatta non trovata')
 
 # CREATE: add a misdeed (422 if villain_id does not exist)
 def create_misdeed(fields):
@@ -131,9 +127,7 @@ def create_misdeed(fields):
 # UPDATE: replace all the fields of a misdeed (404 if missing, 422 if villain_id does not exist)
 def replace_misdeed(misdeed_id, fields):
 	data = load_data()
-	misdeed = find_by_id(data['misdeeds'], misdeed_id)
-	if misdeed is None:
-		raise HTTPException(status_code = 404, detail = 'Malefatta non trovata')
+	misdeed = find_or_404(data['misdeeds'], misdeed_id, 'Malefatta non trovata')
 	check_villain_exists(data, fields['villain_id'])
 	misdeed.update(fields)
 	save_data(data)
@@ -142,9 +136,7 @@ def replace_misdeed(misdeed_id, fields):
 # DELETE: remove a misdeed (404 if missing)
 def delete_misdeed(misdeed_id):
 	data = load_data()
-	misdeed = find_by_id(data['misdeeds'], misdeed_id)
-	if misdeed is None:
-		raise HTTPException(status_code = 404, detail = 'Malefatta non trovata')
+	misdeed = find_or_404(data['misdeeds'], misdeed_id, 'Malefatta non trovata')
 	data['misdeeds'].remove(misdeed)
 	save_data(data)
 
@@ -156,10 +148,7 @@ def get_hunters():
 
 # READ: one bounty hunter (404 if missing)
 def get_hunter(hunter_id):
-	hunter = find_by_id(load_data()['bounty_hunters'], hunter_id)
-	if hunter is None:
-		raise HTTPException(status_code = 404, detail = 'Cacciatore non trovato')
-	return hunter
+	return find_or_404(load_data()['bounty_hunters'], hunter_id, 'Cacciatore non trovato')
 
 # CREATE: add a bounty hunter and return it
 def create_hunter(fields):
@@ -173,9 +162,7 @@ def create_hunter(fields):
 # UPDATE: change only the given fields (404 if missing, 422 if nothing to change)
 def update_hunter(hunter_id, changes):
 	data = load_data()
-	hunter = find_by_id(data['bounty_hunters'], hunter_id)
-	if hunter is None:
-		raise HTTPException(status_code = 404, detail = 'Cacciatore non trovato')
+	hunter = find_or_404(data['bounty_hunters'], hunter_id, 'Cacciatore non trovato')
 	if not changes:
 		raise HTTPException(status_code = 422, detail = 'Nessun campo da modificare')
 	hunter.update(changes)
@@ -185,9 +172,7 @@ def update_hunter(hunter_id, changes):
 # DELETE: remove a bounty hunter (404 if missing)
 def delete_hunter(hunter_id):
 	data = load_data()
-	hunter = find_by_id(data['bounty_hunters'], hunter_id)
-	if hunter is None:
-		raise HTTPException(status_code = 404, detail = 'Cacciatore non trovato')
+	hunter = find_or_404(data['bounty_hunters'], hunter_id, 'Cacciatore non trovato')
 	data['bounty_hunters'].remove(hunter)
 	save_data(data)
 
@@ -195,9 +180,7 @@ def delete_hunter(hunter_id):
 
 # Replace ALL current data with the predefined characters
 def load_presets():
-	with open(PRESETS_FILE, 'r', encoding = 'utf-8') as f:
-		data = json.load(f)
-	save_data(data)
+	save_data(load_data(PRESETS_FILE))
 
 # ---------- USERS ----------
 
@@ -205,8 +188,7 @@ def load_presets():
 def load_users():
 	if not os.path.exists(USERS_FILE):
 		return {'users': [], 'next_id': 1}
-	with open(USERS_FILE, 'r', encoding = 'utf-8') as f:
-		return json.load(f)
+	return load_data(USERS_FILE)
 
 # Return the user with the given username, or None
 def get_user_by_name(username):

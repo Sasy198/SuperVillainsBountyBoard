@@ -36,12 +36,7 @@ const escapeHtml = (text) => String(text)
 	.replaceAll('\'', '&#39;');
 
 // Return the item with the given id (or undefined)
-const findById = (items, id) => {
-	for (const item of items) {
-		if (item.id === id) return item;
-	}
-	return undefined;
-};
+const findById = (items, id) => items.find((item) => item.id === id);
 
 // Build the error text shown in the alert: FastAPI sends {"detail": "..."} or, for Pydantic, a list of errors
 const errorMessage = (status, detail) => {
@@ -76,13 +71,10 @@ const requestJson = async (url, options = {}) => {
 	return res.json();
 };
 
-// Header with the token, sent with every request that changes data
-const authHeader = () => ({ 'Authorization': `Bearer ${token}` });
-
-// Build the fetch options of a request with a JSON body (and the token)
+// Build the fetch options of a request that changes data: token and JSON body (DELETE has no body)
 const jsonOptions = (method, body) => ({
 	method: method,
-	headers: { 'Content-Type': 'application/json', ...authHeader() },
+	headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
 	body: JSON.stringify(body)
 });
 
@@ -254,6 +246,19 @@ const refresh = async () => {
 	}
 };
 
+// Send a change to the API and redraw the page. Return true if it worked, else show the error and return false
+const sendChange = async (url, options, errorText) => {
+	try {
+		await requestJson(url, options);
+		await refresh();
+		return true;
+	} catch (err) {
+		console.error(errorText, err);
+		alert(errorText + '\n' + err.message);
+		return false;
+	}
+};
+
 // UI: reset the quick-insert rows
 const eraseVillainForm = () => {
 	for (const field of ['avatar', 'video', 'alias', 'bounty']) $(`#${field}_X`).value = '';
@@ -278,14 +283,7 @@ const addVillain = async () => {
 		avatar: $('#avatar_X').value.trim(),
 		video: $('#video_X').value.trim()
 	};
-	try {
-		await requestJson(API_VILLAINS, jsonOptions('POST', villain));
-		eraseVillainForm();
-		await refresh();
-	} catch (err) {
-		console.error('Failed to create the supervillain:', err);
-		alert('Impossibile aggiungere il criminale.\n' + err.message);
-	}
+	if (await sendChange(API_VILLAINS, jsonOptions('POST', villain), 'Impossibile aggiungere il criminale.')) eraseVillainForm();
 };
 
 // UI: switch a supervillain card into inline edit mode
@@ -313,24 +311,12 @@ const modifyVillain = async (id) => {
 		avatar: $(`#edit_avatar_${id}`).value.trim(),
 		video: $(`#edit_video_${id}`).value.trim()
 	};
-	try {
-		await requestJson(`${API_VILLAINS}/${id}`, jsonOptions('PATCH', changes));
-		await refresh();
-	} catch (err) {
-		console.error('Failed to update the supervillain:', err);
-		alert('Impossibile modificare il criminale.\n' + err.message);
-	}
+	await sendChange(`${API_VILLAINS}/${id}`, jsonOptions('PATCH', changes), 'Impossibile modificare il criminale.');
 };
 
 // DELETE: remove a supervillain (the server answers 409 if it still has misdeeds)
 const removeVillain = async (id) => {
-	try {
-		await requestJson(`${API_VILLAINS}/${id}`, { method: 'DELETE', headers: authHeader() });
-		await refresh();
-	} catch (err) {
-		console.error('Failed to delete the supervillain:', err);
-		alert('Impossibile eliminare il criminale.\n' + err.message);
-	}
+	await sendChange(`${API_VILLAINS}/${id}`, jsonOptions('DELETE'), 'Impossibile eliminare il criminale.');
 };
 
 // ---------- MISDEEDS ----------
@@ -343,14 +329,7 @@ const addMisdeed = async () => {
 		severity: $('#m_severity_X').value,
 		bounty_bonus: Number.parseInt($('#m_bonus_X').value, 10)
 	};
-	try {
-		await requestJson(API_MISDEEDS, jsonOptions('POST', misdeed));
-		eraseMisdeedForm();
-		await refresh();
-	} catch (err) {
-		console.error('Failed to create the misdeed:', err);
-		alert('Impossibile aggiungere la malefatta.\n' + err.message);
-	}
+	if (await sendChange(API_MISDEEDS, jsonOptions('POST', misdeed), 'Impossibile aggiungere la malefatta.')) eraseMisdeedForm();
 };
 
 // UI: switch a misdeed row into inline edit mode
@@ -376,24 +355,12 @@ const modifyMisdeed = async (id) => {
 		severity: $(`#edit_m_severity_${id}`).value,
 		bounty_bonus: Number.parseInt($(`#edit_m_bonus_${id}`).value, 10)
 	};
-	try {
-		await requestJson(`${API_MISDEEDS}/${id}`, jsonOptions('PUT', misdeed));
-		await refresh();
-	} catch (err) {
-		console.error('Failed to update the misdeed:', err);
-		alert('Impossibile modificare la malefatta.\n' + err.message);
-	}
+	await sendChange(`${API_MISDEEDS}/${id}`, jsonOptions('PUT', misdeed), 'Impossibile modificare la malefatta.');
 };
 
 // DELETE: remove a misdeed
 const removeMisdeed = async (id) => {
-	try {
-		await requestJson(`${API_MISDEEDS}/${id}`, { method: 'DELETE', headers: authHeader() });
-		await refresh();
-	} catch (err) {
-		console.error('Failed to delete the misdeed:', err);
-		alert('Impossibile eliminare la malefatta.\n' + err.message);
-	}
+	await sendChange(`${API_MISDEEDS}/${id}`, jsonOptions('DELETE'), 'Impossibile eliminare la malefatta.');
 };
 
 // ---------- BOUNTY HUNTERS ----------
@@ -406,14 +373,7 @@ const addHunter = async () => {
 		avatar: $('#h_avatar_X').value.trim(),
 		video: $('#h_video_X').value.trim()
 	};
-	try {
-		await requestJson(API_HUNTERS, jsonOptions('POST', hunter));
-		eraseHunterForm();
-		await refresh();
-	} catch (err) {
-		console.error('Failed to create the bounty hunter:', err);
-		alert('Impossibile aggiungere il cacciatore.\n' + err.message);
-	}
+	if (await sendChange(API_HUNTERS, jsonOptions('POST', hunter), 'Impossibile aggiungere il cacciatore.')) eraseHunterForm();
 };
 
 // UI: switch a bounty hunter card into inline edit mode
@@ -439,24 +399,12 @@ const modifyHunter = async (id) => {
 		avatar: $(`#edit_h_avatar_${id}`).value.trim(),
 		video: $(`#edit_h_video_${id}`).value.trim()
 	};
-	try {
-		await requestJson(`${API_HUNTERS}/${id}`, jsonOptions('PATCH', changes));
-		await refresh();
-	} catch (err) {
-		console.error('Failed to update the bounty hunter:', err);
-		alert('Impossibile modificare il cacciatore.\n' + err.message);
-	}
+	await sendChange(`${API_HUNTERS}/${id}`, jsonOptions('PATCH', changes), 'Impossibile modificare il cacciatore.');
 };
 
 // DELETE: remove a bounty hunter
 const removeHunter = async (id) => {
-	try {
-		await requestJson(`${API_HUNTERS}/${id}`, { method: 'DELETE', headers: authHeader() });
-		await refresh();
-	} catch (err) {
-		console.error('Failed to delete the bounty hunter:', err);
-		alert('Impossibile eliminare il cacciatore.\n' + err.message);
-	}
+	await sendChange(`${API_HUNTERS}/${id}`, jsonOptions('DELETE'), 'Impossibile eliminare il cacciatore.');
 };
 
 // ---------- PRESETS ----------
@@ -464,13 +412,7 @@ const removeHunter = async (id) => {
 // LOAD: replace ALL the data with the predefined characters
 const loadPresets = async () => {
 	if (!confirm('Sostituire TUTTI i dati attuali con i personaggi predefiniti?')) return;
-	try {
-		await requestJson(API_PRESETS, { method: 'POST', headers: authHeader() });
-		await refresh();
-	} catch (err) {
-		console.error('Failed to load the predefined characters:', err);
-		alert('Impossibile caricare i personaggi predefiniti.\n' + err.message);
-	}
+	await sendChange(API_PRESETS, jsonOptions('POST'), 'Impossibile caricare i personaggi predefiniti.');
 };
 
 // ---------- LOGIN ----------
