@@ -1,3 +1,5 @@
+# routers/api.py: the REST routes under /api. They answer in JSON.
+# Each route receives the data already checked by schemas.py and calls a function of storage.py
 from fastapi import APIRouter, Depends
 from auth import get_current_user
 from schemas import VillainCreate, VillainUpdate, VillainOut, MisdeedCreate, MisdeedOut, HunterCreate, HunterUpdate, HunterOut
@@ -7,6 +9,7 @@ router = APIRouter(
 	prefix = '/api'
 )
 
+# model_dump() turns the Pydantic object into a dict, the form saved in the JSON file.
 # GET routes are public, every route that changes data has user = Depends(get_current_user): without a valid token -> 401
 
 # ---------- SUPERVILLAINS ----------

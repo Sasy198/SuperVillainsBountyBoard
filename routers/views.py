@@ -1,3 +1,4 @@
+# routers/views.py: the HTML pages, built on the server with Jinja2
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
@@ -5,6 +6,7 @@ import storage
 
 router = APIRouter()
 
+# The HTML templates are in the templates folder
 templates = Jinja2Templates (
 	directory = 'templates'
 )
@@ -28,6 +30,7 @@ async def supervillains_page(req:Request):
 	names = {}
 	for villain in villains:
 		names[villain['id']] = villain['alias']
+	# Fill supervillains.html with the data: the page arrives already full
 	return templates.TemplateResponse(
 		req,
 		'supervillains.html', {

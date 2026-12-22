@@ -1,3 +1,4 @@
+# auth.py: the tools of the login. Password fingerprints, creation of the token and check of the token
 from datetime import datetime, timedelta, timezone
 from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
@@ -24,7 +25,7 @@ def verify_password(password, hashed_password):
 def create_access_token(user_id):
 	return encode(
 		{
-			'sub': str(user_id),
+			'sub': str(user_id),	# subject: who the token belongs to
 			'exp': datetime.now(timezone.utc) + timedelta(minutes = JWT_ACCESS_TOKEN_EXPIRE_MINUTES)
 		},
 		JWT_SECRET_KEY,
@@ -33,12 +34,15 @@ def create_access_token(user_id):
 
 # Read the token, check signature and expiry, return the user (401 if anything is wrong)
 def get_current_user(token:str = Depends(oauth2_scheme)):
+	# Same answer for every problem, so nobody learns which check failed
 	error = HTTPException(status_code = 401, detail = 'Token non valido o scaduto', headers = {'WWW-Authenticate': 'Bearer'})
 	try:
+		# decode() checks the signature and the expiry: if one is wrong it raises InvalidTokenError
 		payload = decode(token, JWT_SECRET_KEY, algorithms = [JWT_ALGORITHM])
 		user = storage.get_user_by_id(int(payload['sub']))
 	except (InvalidTokenError, KeyError, ValueError):
 		raise error
+	# Valid token, but the user no longer exists
 	if user is None:
 		raise error
 	return user

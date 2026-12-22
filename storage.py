@@ -1,8 +1,12 @@
+# storage.py: the only file that reads and writes the JSON files.
+# The routes never open the files: they call these functions, which also answer 404, 409 and 422
 import json
 import os
 from fastapi import HTTPException
 
+# Current data of the board (villains, misdeeds, hunters and the id counters)
 DATA_FILE = 'supervillains_board.json'
+# Predefined characters, copied over DATA_FILE by "load presets"
 PRESETS_FILE = 'supervillains_presets.json'
 # Users are in their own file, so loading the presets does not delete the accounts
 USERS_FILE = 'users.json'
@@ -19,6 +23,7 @@ def save_data(data, file = DATA_FILE):
 	with open(tmp_file, 'w', encoding = 'utf-8', newline = '\n') as f:
 		json.dump(data, f, indent = '\t', ensure_ascii = False)
 		f.write('\n')
+	# If the program stops while writing, the original file is still whole
 	os.replace(tmp_file, file)
 
 # Return the next free id of an entity and advance its counter (ids are never reused)
@@ -47,6 +52,7 @@ def with_total(data, villain):
 	for misdeed in data['misdeeds']:
 		if misdeed['villain_id'] == villain['id']:
 			total += misdeed['bounty_bonus']
+	# Copy: total_bounty goes in the answer but is never saved in the file
 	result = dict(villain)
 	result['total_bounty'] = total
 	return result
@@ -93,6 +99,7 @@ def get_villain(villain_id):
 def create_villain(fields):
 	data = load_data()
 	villain = {'id': next_id(data, 'supervillains')}
+	# Add the fields sent (alias, bounty...) after the id
 	villain.update(fields)
 	check_hunter(data, villain)
 	data['supervillains'].append(villain)
@@ -105,6 +112,7 @@ def update_villain(villain_id, changes):
 	villain = find_or_404(data['supervillains'], villain_id, 'Criminale non trovato')
 	if not changes:
 		raise HTTPException(status_code = 422, detail = 'Nessun campo da modificare')
+	# villain is the dict inside data: changing it changes data, which is then saved
 	villain.update(changes)
 	check_hunter(data, villain)
 	save_data(data)
@@ -208,6 +216,7 @@ def delete_hunter(hunter_id):
 
 # Replace ALL current data with the predefined characters
 def load_presets():
+	# Read the presets file and write it over the data file
 	save_data(load_data(PRESETS_FILE))
 
 # ---------- USERS ----------

@@ -1,3 +1,5 @@
+# schemas.py: the Pydantic models, i.e. the shape and the rules of the data that enter and leave the API.
+# If the data sent break a rule, FastAPI answers 422 by itself, before running the route
 from typing import Literal, Optional
 from pydantic import BaseModel, Field, field_validator
 
@@ -16,13 +18,14 @@ def not_blank(v):
 
 # Body of POST /api/supervillains (avatar and video are file names in static/img/avatars/ and static/video/)
 class VillainCreate(BaseModel):
-	alias:str			=	Field(min_length = 1, max_length = 50)
-	bounty:int			=	Field(ge = 0)
-	capture_status:CaptureStatus	=	'at_large'
+	alias:str			=	Field(min_length = 1, max_length = 50)	# from 1 to 50 characters
+	bounty:int			=	Field(ge = 0)							# ge = greater or equal: no negative bounty
+	capture_status:CaptureStatus	=	'at_large'						# default value if it is not sent
 	hunter_id:Optional[int]		=	None
 	avatar:Optional[str]		=	None
 	video:Optional[str]		=	None
 
+	# Extra rule on alias, run after the type check: no text made only of spaces
 	@field_validator('alias')
 	@classmethod
 	def check_alias(cls, v):
@@ -55,9 +58,9 @@ class VillainOut(BaseModel):
 
 # Body of POST /api/misdeeds and PUT /api/misdeeds/{misdeed_id}
 class MisdeedCreate(BaseModel):
-	villain_id:int		=	Field(gt = 0)
+	villain_id:int		=	Field(gt = 0)	# gt = greater than: ids start from 1
 	description:str		=	Field(min_length = 1, max_length = 200)
-	severity:Severity
+	severity:Severity					# only low, medium or high
 	bounty_bonus:int	=	Field(ge = 0)
 
 	@field_validator('description')

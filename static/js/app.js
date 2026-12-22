@@ -1,10 +1,14 @@
+// app.js: the JavaScript of the page. It calls the API with fetch() and redraws cards and table without reloading.
+// 'use strict' makes the browser report common mistakes (for example a variable never declared)
 'use strict';
+// Addresses of the API routes
 const API_VILLAINS = './api/supervillains';
 const API_MISDEEDS = './api/misdeeds';
 const API_HUNTERS = './api/bounty_hunters';
 const API_PRESETS = './api/presets/load';
 const API_REGISTER = './auth/register';
 const API_LOGIN = './auth/login';
+// Folders of the media and emoji shown when a character has no image
 const AVATAR_DIR = './static/img/avatars/';
 const VIDEO_DIR = './static/video/';
 const AVATAR_NONE = '🦹';
@@ -15,6 +19,7 @@ const STATUS_CLASS = { at_large: 'text-bg-danger', captured: 'text-bg-success' }
 const SEVERITY_CLASS = { low: 'text-bg-info', medium: 'text-bg-warning', high: 'text-bg-danger' };
 // Italian labels shown in the page for the values of status and severity
 const LABELS = { at_large: 'latitante', captured: 'catturato', low: 'bassa', medium: 'media', high: 'alta' };
+// Short name: $('#id') returns the element with that id
 const $ = (selector) => document.querySelector(selector);
 
 // Data loaded from the API: the cards and the table rows are built from these lists
@@ -258,6 +263,7 @@ const showTables = () => {
 	for (const m of misdeedsLst) misdeedRows += misdeedRow(m);
 	$('#misdeedsLst').innerHTML = misdeedRows;
 
+	// Rebuild the selects keeping the choice the user had already made
 	const selectedId = Number.parseInt($('#m_villain_X').value, 10);
 	$('#m_villain_X').innerHTML = villainOptionsHtml(selectedId);
 	$('#hunter_X').innerHTML = hunterOptionsHtml(Number.parseInt($('#hunter_X').value, 10));
@@ -290,15 +296,17 @@ const sendChange = async (url, options, errorText) => {
 	}
 };
 
-// UI: reset the quick-insert rows
+// UI: reset the quick-insert row of the supervillains
 const eraseVillainForm = () => {
 	for (const field of ['avatar', 'video', 'alias', 'bounty', 'hunter']) $(`#${field}_X`).value = '';
 	$('#status_X').value = 'at_large';
 };
+// UI: reset the quick-insert row of the misdeeds
 const eraseMisdeedForm = () => {
 	for (const field of ['description', 'bonus']) $(`#m_${field}_X`).value = '';
 	$('#m_severity_X').value = 'low';
 };
+// UI: reset the quick-insert row of the bounty hunters
 const eraseHunterForm = () => {
 	for (const field of ['alias', 'description', 'avatar', 'video']) $(`#h_${field}_X`).value = '';
 };
@@ -459,6 +467,7 @@ const showLogin = () => {
 
 // LOGIN: username and password are sent as a form (OAuth2 standard), the answer is the token
 const login = async () => {
+	// URLSearchParams builds a form body (username=...&password=...), not JSON
 	const form = new URLSearchParams();
 	form.append('username', $('#username').value.trim());
 	form.append('password', $('#password').value);
