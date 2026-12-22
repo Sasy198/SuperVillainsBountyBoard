@@ -1,8 +1,8 @@
 # storage.py: the only file that reads and writes the JSON files.
 # The routes never open the files: they call these functions, which also answer 404, 409 and 422
-import json
-import os
-from fastapi import HTTPException
+import json							# read and write JSON files
+import os							# os.replace for the safe save, os.path.exists to check a file
+from fastapi import HTTPException	# stop the request and answer with an error code (404, 409, 422)
 
 # Current data of the board (villains, misdeeds, hunters and the id counters)
 DATA_FILE = 'supervillains_board.json'

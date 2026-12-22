@@ -1,7 +1,7 @@
 # schemas.py: the Pydantic models, i.e. the shape and the rules of the data that enter and leave the API.
 # If the data sent break a rule, FastAPI answers 422 by itself, before running the route
-from typing import Literal, Optional
-from pydantic import BaseModel, Field, field_validator
+from typing import Literal, Optional					# Literal: only the listed values; Optional: the value can also be None
+from pydantic import BaseModel, Field, field_validator	# model that checks the data, rules of a field, custom rule
 
 # Allowed values for the two "choice" fields
 CaptureStatus = Literal['at_large', 'captured']

@@ -1,9 +1,10 @@
 # routers/api.py: the REST routes under /api. They answer in JSON.
 # Each route receives the data already checked by schemas.py and calls a function of storage.py
-from fastapi import APIRouter, Depends
-from auth import get_current_user
+from fastapi import APIRouter, Depends	# group of routes, run the token check before a route
+from auth import get_current_user		# our token check
+# Our Pydantic models: Create/Update check the data received, Out gives the shape of the answer
 from schemas import VillainCreate, VillainUpdate, VillainOut, MisdeedCreate, MisdeedOut, HunterCreate, HunterUpdate, HunterOut
-import storage
+import storage							# read and save the data
 
 router = APIRouter(
 	prefix = '/api'

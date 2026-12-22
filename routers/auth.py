@@ -1,9 +1,9 @@
 # routers/auth.py: the routes to create an account and to log in, under /auth
-from fastapi import APIRouter, Depends, HTTPException
-from fastapi.security import OAuth2PasswordRequestForm
-from auth import hash_password, verify_password, create_access_token
-from schemas import UserCreate, UserOut
-import storage
+from fastapi import APIRouter, Depends, HTTPException				# group of routes, read the login form, error codes
+from fastapi.security import OAuth2PasswordRequestForm				# standard login form (username, password)
+from auth import hash_password, verify_password, create_access_token	# our password and token functions
+from schemas import UserCreate, UserOut								# registration data, answer without password
+import storage														# read and save the users
 
 router = APIRouter(
 	prefix = '/auth',

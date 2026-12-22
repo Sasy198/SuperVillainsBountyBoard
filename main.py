@@ -1,8 +1,8 @@
 # main.py: the starting point. It creates the FastAPI app, connects its parts and starts the server
-from uvicorn import run
-from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
-from routers import api, auth, views
+from uvicorn import run						# starts the web server
+from fastapi import FastAPI					# creates the application
+from fastapi.staticfiles import StaticFiles	# serves the files of the static folder
+from routers import api, auth, views		# our three groups of routes
 
 # The application: title and description are shown at the top of /docs
 app = FastAPI(

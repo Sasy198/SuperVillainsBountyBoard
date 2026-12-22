@@ -1,8 +1,8 @@
 # routers/views.py: the HTML pages, built on the server with Jinja2
-from fastapi import APIRouter, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
-from fastapi.templating import Jinja2Templates
-import storage
+from fastapi import APIRouter, Request						# group of routes, the browser request (Jinja2 needs it)
+from fastapi.responses import HTMLResponse, RedirectResponse	# answer with an HTML page, send the browser to another address
+from fastapi.templating import Jinja2Templates				# fills the HTML templates with the data
+import storage												# the data to show in the page
 
 router = APIRouter()
 

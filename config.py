@@ -1,6 +1,6 @@
 # config.py: the settings of the JWT login, read from the .env file
-import os
-from dotenv import load_dotenv
+import os							# os.getenv reads a setting
+from dotenv import load_dotenv		# copies the lines of .env into the settings
 
 # Read the settings from the .env file (it is not on GitHub: copy .env.example)
 load_dotenv()
